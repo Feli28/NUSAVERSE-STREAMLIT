@@ -1,0 +1,92 @@
+import {pauseProgress, prepareProgress, progressStatus} from "./progress.js";
+import {app, notify} from "./ui.js";
+import {checkingAuth, configError, hasActiveProfile, initializeSession, recovery, takeAuthMessage, takeCallbackError} from "./session.js";
+import {cultures} from "./cultures.js";
+import {nav} from "./dashboard-ui.js";
+import * as welcome from "./screens/welcome.js";
+import * as signin from "./screens/signin.js";
+import * as signup from "./screens/signup.js";
+import * as verify from "./screens/verify.js";
+import * as forgot from "./screens/forgot.js";
+import * as newPassword from "./screens/new-password.js";
+import * as detect from "./screens/detect.js";
+import * as home from "./screens/home.js";
+import * as puzzle from "./screens/puzzle.js";
+import * as explore from "./screens/explore.js";
+import * as challenge from "./screens/challenge.js";
+import * as account from "./screens/account.js";
+
+const publicScreens = {signin, signup, verify, forgot, "new-password":newPassword};
+const privateScreens = {home, puzzle, explore, culture:explore.detail, challenge, account, detect};
+let cleanup = () => {};
+let loadingProgress;
+
+function go(route) {
+  if (location.hash === "#" + route) render();
+  else location.hash = route;
+}
+
+function render() {
+  cleanup();
+  cleanup = () => {};
+  const [route, parameter] = location.hash.slice(1).split("/");
+  if (checkingAuth) {
+    app.textContent = "Memeriksa sesi…";
+    return;
+  }
+  const privateRoute = Object.hasOwn(privateScreens, route);
+  if (!privateRoute && !hasActiveProfile()) pauseProgress();
+  if (recovery && route !== "new-password") return go("new-password");
+  const active = hasActiveProfile();
+  if (!recovery && active && !privateRoute) return go("home");
+  if (privateRoute && !active) return go("signin");
+
+  if (privateRoute) {
+    const pending = prepareProgress();
+    if (pending) {
+      app.textContent = "Memuat progres…";
+      if (loadingProgress !== pending) {
+        loadingProgress = pending;
+        void pending.finally(() => {
+          if (loadingProgress === pending) {
+            loadingProgress = null;
+            render();
+          }
+        });
+      }
+      return;
+    }
+  }
+
+  const culture = route === "culture" && cultures.find(item => item.id === parameter);
+  if (route === "culture" && !culture) return go("explore");
+  if (route === "challenge" && parameter && !["quick","picture"].includes(parameter)) return go("challenge");
+  const screen = privateRoute ? privateScreens[route] : Object.hasOwn(publicScreens,route) ? publicScreens[route] : welcome;
+  const argument = route === "culture" ? culture : parameter;
+  app.classList.toggle("dashboard-shell",privateRoute);
+  app.innerHTML = (screen.view?.(argument) ?? screen.html) + (route === "detect" ? nav("detect") : "") +
+    '<div class="notice" role="status" aria-live="polite"></div>' +
+    (privateRoute ? '<div id="progress-sync" class="notice" role="status" hidden></div>' : "");
+  showProgressStatus();
+  if (configError && screen !== welcome) notify(configError,true);
+  if (route === "signin" || route === "home") {
+    const {message,isError} = takeAuthMessage();
+    if (message) notify(message,isError);
+  }
+  const callbackError = takeCallbackError();
+  if (callbackError) notify(callbackError,true);
+  cleanup = screen.mount?.(go,argument) || cleanup;
+}
+
+function showProgressStatus() {
+  const status = app.querySelector("#progress-sync");
+  if (!status) return;
+  status.textContent = progressStatus();
+  status.hidden = !status.textContent;
+}
+
+window.addEventListener("progress-sync-status", showProgressStatus);
+window.addEventListener("hashchange",render);
+render();
+await initializeSession(go,render);
+render();

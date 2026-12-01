@@ -1,0 +1,40 @@
+:root{font-family:"DM Sans",system-ui,sans-serif;color:#572723;background:#fcf6ed;line-height:1.45}
+*{box-sizing:border-box}
+body{margin:0}
+.phone{min-height:100svh;width:min(100%,440px);margin:auto;padding:28px clamp(26px,7vw,45px) 44px;background:#fcf6ed;box-shadow:0 0 40px #64291218}
+.screen{margin-top:clamp(62px,20svh,160px)}
+.welcome,.signin{text-align:center}
+.brand{display:block;margin:0 auto 26px;width:190px;max-width:85%}
+.welcome p{font-size:17px;max-width:280px;margin:0 auto;color:#321513}
+.welcome .primary{margin-top:clamp(40px,14svh,135px)}
+h1{font-size:29px;letter-spacing:-.035em;line-height:1.12;margin:0 0 22px}
+p{margin:0 0 15px}
+form{text-align:left}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px}
+input,select{display:block;width:100%;font:inherit;color:inherit;border:1px solid #9b564c40;background:#fff4f2b5;border-radius:8px;padding:9px 11px;margin-top:4px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #572723;outline-offset:2px}
+button,.primary{cursor:pointer;font:inherit;border-radius:8px;border:0}
+.primary{display:block;text-align:center;width:min(100%,245px);padding:9px 14px;margin:22px auto 0;background:#db7862;color:white;text-decoration:none}
+.primary:hover{background:#be5f4d}
+button:disabled{opacity:.6;cursor:wait}
+a,.link{color:#572723;text-decoration:underline}
+.link{background:none;padding:0}
+.small,small{font-size:13px}
+.center{text-align:center;margin-top:16px}
+.notice{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+.notice.error{color:#8b1c15;font-weight:650}
+.rule{border:0;border-top:1px solid #8e3d382e;margin:22px 0}
+.detect{margin-top:24px}
+.detect nav{display:flex;justify-content:space-between;gap:12px;margin-bottom:26px}
+.preview{position:relative;margin-top:17px}
+video,canvas{width:100%;display:block;border-radius:10px}
+[hidden]{display:none!important}
+.results{padding-left:20px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.controls button{padding:8px;background:#fff4ef;color:#572723}
+@media(min-width:650px){.phone{margin:22px auto;min-height:calc(100svh - 44px);border-radius:24px}}
+
+/* The Streamlit component sets its own height from its content. */
+.phone{min-height:680px}
+.screen{margin-top:clamp(60px,14vh,130px)}
+.detect-cultures{max-height:530px}
