@@ -40,8 +40,10 @@ export function mount(go) {
   let stream;
   let timer;
   let request;
-  let startedAt;
-  let lastLabel;
+  let voteTimer;
+  let progressTimer;
+  let deadline;
+  const votes = new Map();
   let cameraGeneration = 0;
   let version = 0;
   const capture = document.createElement("canvas");
@@ -53,12 +55,10 @@ export function mount(go) {
     request = undefined;
     stream?.getTracks().forEach(track => track.stop());
     stream = undefined;
-    resetHold();
-  }
-
-  function resetHold() {
-    startedAt = undefined;
-    lastLabel = undefined;
+    clearTimeout(voteTimer);
+    clearInterval(progressTimer);
+    deadline = undefined;
+    votes.clear();
   }
 
   function setPhoto(file) {
@@ -117,7 +117,7 @@ export function mount(go) {
     } else {
       const live = page === "live";
       title = live ? "Live Cam" : "Take a Photo";
-      body = `<p class="detect-intro">${live ? "Center one face and hold still for five seconds." : "Position your face in front of the camera, then take a photo."}</p>
+      body = `<p class="detect-intro">${live ? "Center one face. Live Cam collects predictions for five seconds and shows the most frequent estimate." : "Position your face in front of the camera, then take a photo."}</p>
         ${photoPreview()}
         ${live ? '<progress class="detect-hold" max="5" value="0" aria-label="Live capture progress"></progress>' : ""}
         <div class="detect-camera-actions">${action("camera","Turn On Camera")}
@@ -202,44 +202,61 @@ export function mount(go) {
     const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
     capture.width = Math.round(video.videoWidth * scale);
     capture.height = Math.round(video.videoHeight * scale);
-    capture.getContext("2d").drawImage(video,0,0,capture.width,capture.height);
+    const context = capture.getContext("2d");
+    context.setTransform(-1, 0, 0, 1, capture.width, 0);
+    context.drawImage(video, 0, 0, capture.width, capture.height);
     return new Promise(resolve => capture.toBlob(resolve,"image/jpeg",.85));
+  }
+
+  function startVoting(generation) {
+    deadline = performance.now() + holdTime;
+    const progress = host.querySelector("progress");
+    progressTimer = setInterval(() => {
+      progress.value = Math.min(holdTime, holdTime - (deadline - performance.now())) / 1000;
+    }, 100);
+    voteTimer = setTimeout(() => {
+      if (generation !== cameraGeneration) return;
+      let winner;
+      for (const vote of votes.values()) {
+        if (!winner || vote.count > winner.count) winner = vote;
+      }
+      keepResult(winner.frame, winner.face);
+    }, holdTime);
   }
 
   async function liveFrame(video, generation) {
     if (generation !== cameraGeneration || !stream) return;
-    const sampledAt = performance.now();
     try {
       const frame = await frameFrom(video);
       if (generation !== cameraGeneration) return;
       if (frame) {
         const data = await requestResult(frame);
         if (generation !== cameraGeneration) return;
-        drawBoxes(host.querySelector("canvas"), data);
-        const candidate = data.faces.length === 1 ? data.faces[0] : undefined;
-        const label = candidate?.prediction?.trim().toLowerCase();
-        if (!label) {
-          resetHold();
-          host.querySelector("progress").value = 0;
-          status(data.faces.length > 1 ? "Only one face should be visible." : "Center your face to start the timer.");
-        } else {
-          if (label !== lastLabel) startedAt = sampledAt;
-          lastLabel = label;
-          const held = sampledAt - startedAt;
-          host.querySelector("progress").value = held / 1000;
-          status(`Hold still · ${Math.ceil(Math.max(0,holdTime - held) / 1000)}s remaining`);
-          if (held >= holdTime) {
-            keepResult(frame, candidate);
-            return;
-          }
+        const overlay = host.querySelector("canvas");
+        drawBoxes(overlay, data);
+        const face = data.faces.length === 1 ? data.faces[0] : undefined;
+        const prediction = typeof face?.prediction === "string" ? face.prediction.trim() : "";
+        if (!prediction) {
+          status(data.faces.length > 1 ? "Only one face should be visible." : "Center your face in the camera.");
+        } else if (!deadline || performance.now() < deadline) {
+          const culture = matchCulture(prediction);
+          const label = culture?.id ?? prediction.toLowerCase();
+          const previous = votes.get(label);
+          votes.set(label, {count:(previous?.count ?? 0) + 1, frame, face});
+          if (!deadline) startVoting(generation);
+          status(`Live estimate: ${culture?.name ?? prediction}`);
         }
       }
     } catch (error) {
       if (generation !== cameraGeneration) return;
-      stopCamera();
-      render();
-      status(error.message, true);
-      return;
+      if (deadline) {
+        status("Waiting for the next prediction…");
+      } else {
+        stopCamera();
+        render();
+        status(error.message, true);
+        return;
+      }
     }
     if (generation === cameraGeneration) timer = setTimeout(() => void liveFrame(video,generation),350);
   }
@@ -268,6 +285,8 @@ export function mount(go) {
 
       media.querySelector(".media-empty").hidden = true;
       if (page === "live") {
+        // The model already receives mirrored pixels, so its boxes match the mirrored video.
+        media.querySelector("canvas").style.transform = "none";
         host.querySelector('[data-action="stop"]').hidden = false;
         void liveFrame(video, generation);
       } else {

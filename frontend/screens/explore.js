@@ -1,3 +1,4 @@
+import {imageAsset} from "../image-assets.js";
 import {app} from "../ui.js";
 import {cultures, topics} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
@@ -13,8 +14,8 @@ export function view() {
       const earned = badges.includes(culture.id);
       return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge diperoleh" : "badge terkunci"}"><div class="badge-art" aria-hidden="true">
         ${culture.id === "toraja"
-          ? '<img src="./assets/puzzle/15.webp" alt="" loading="lazy"><span class="badge-name">Toraja</span>'
-          : `<img src="./assets/badges/${culture.id}.webp" alt="" loading="lazy">`}
+          ? `<img src="${imageAsset("assets/puzzle/15.webp")}" alt="" loading="lazy"><span class="badge-name">Toraja</span>`
+          : `<img src="${imageAsset(`assets/badges/${culture.id}.webp`)}" alt="" loading="lazy">`}
         ${earned ? "" : '<span class="badge-lock">🔒</span>'}
       </div></a>`;
     }).join("")}</div></section>${nav("explore")}</div>`;

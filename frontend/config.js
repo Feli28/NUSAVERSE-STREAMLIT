@@ -1,7 +1,8 @@
+import {imageAsset} from "./image-assets.js";
 import {configuration} from "./bridge.js";
 
 export const config = await configuration;
-config.homeBannerUrl = "./assets/home-banner.webp";
+config.homeBannerUrl = imageAsset("assets/home-banner.webp");
 
 const parentUrl = new URL(window.parent.location.href);
 const mode = parentUrl.searchParams.get("auth");

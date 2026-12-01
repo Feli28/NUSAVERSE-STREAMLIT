@@ -1,7 +1,8 @@
+import {imageAsset} from "./image-assets.js";
 import { auth, configError } from "./session.js";
 
 export const app = document.querySelector("#app");
-export const brand = '<img class="brand" src="./logo.png" alt="NUSAVERSE">';
+export const brand = `<img class="brand" src="${imageAsset("logo.png")}" alt="NUSAVERSE">`;
 export const emailField = '<label>Email<input name="email" type="email" autocomplete="email" required></label>';
 export const passwordField = (label, name, signup = false) =>
   `<label>${label}<input name="${name}" type="password" autocomplete="${signup ? "new-password" : "current-password"}" ${signup ? 'minlength="8"' : ""} required></label>`;

@@ -1,3 +1,4 @@
+import {imageAsset} from "./image-assets.js";
 import {pieceCost, unlocks} from "./progress.js";
 
 export const tabs = [
@@ -12,7 +13,7 @@ export function nav(active) {
 }
 
 export function header() {
-  return '<header class="dash-brand"><img src="./logo.png" alt="NUSAVERSE"></header>';
+  return `<header class="dash-brand"><img src="${imageAsset("logo.png")}" alt="NUSAVERSE"></header>`;
 }
 
 export function pointsLabel(points) {
@@ -30,14 +31,14 @@ export function puzzleGrid(points, compact = false) {
 
   return `<ol class="puzzle-grid ${compact ? "compact" : ""}" aria-label="${opened} dari 16 keping terbuka">${Array.from({length:16}, (_, index) =>
     `<li class="${index < opened ? "open" : "locked"}" aria-label="Keping ${index+1} ${index < opened ? "terbuka" : "terkunci"}">${index < opened
-      ? `<img src="./assets/puzzle/${String(index + 1).padStart(2,"0")}.webp" alt="" width="240" height="240">`
+      ? `<img src="${imageAsset(`assets/puzzle/${String(index + 1).padStart(2,"0")}.webp`)}" alt="" width="240" height="240">`
       : '<span aria-hidden="true">🔒</span>'}</li>`,
   ).join("")}</ol>`;
 }
 
 export function cultureArt(culture) {
   return `<div class="culture-art ${culture.color}">
-    <img src="./assets/cultures/${culture.id}.webp" alt="" loading="lazy">
+    <img src="${imageAsset(`assets/cultures/${culture.id}.webp`)}" alt="" loading="lazy">
   </div>`;
 }
 
