@@ -48,3 +48,13 @@ export const cultures = [
 export const facts = cultures.flatMap(culture => culture.entries.map(([name, text, icon], index) => ({
   cultureId:culture.id, cultureName:culture.name, name, text, icon, topic:topics[index],
 })));
+
+export const traditionalMusic = {
+  ambon:["Tifa", "This single-headed drum accompanies songs, dances, and ceremonies in Maluku."],
+  batak:["Gondang sabangunan", "This Batak Toba ceremonial ensemble brings together tuned drums, gongs, and a reed instrument called the sarune bolon."],
+  chinese:["Gambang kromong", "This ensemble developed in Batavia, blending Chinese string instruments with local percussion such as the gambang xylophone and kromong gongs."],
+  javanese:["Gamelan", "Javanese gamelan ensembles use instruments such as bronze gongs and metallophones for ceremonies and performances, including wayang puppetry."],
+  kalimantan:["Sape’", "This plucked wooden lute is played by several Dayak communities in Borneo."],
+  toraja:["Pa’pompang", "In this Toraja ensemble, players blow bamboo tubes of different lengths to produce different pitches."],
+  papuan:["Pikon", "This bamboo mouth harp is played in parts of the Papuan highlands."],
+};

@@ -46,7 +46,7 @@ export function cultureArt(culture) {
 export function cultureLink(culture, compact = false) {
   return `<a class="culture-card ${compact ? "shortcut" : ""}" href="#culture/${culture.id}">
     ${cultureArt(culture)}<strong>${culture.name}${compact ? "" : " Culture"}</strong>
-    ${compact ? "" : '<span class="culture-arrow" aria-hidden="true">→</span>'}
+    ${compact ? "" : '<span class="culture-arrow" aria-hidden="true"></span>'}
   </a>`;
 }
 

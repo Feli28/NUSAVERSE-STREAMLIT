@@ -4,9 +4,11 @@ import {modes} from "./challenge.js";
 import {config} from "../config.js";
 import {app, notify} from "../ui.js";
 import {auth, getProfile} from "../session.js";
-import {cultures} from "../cultures.js";
+import {cultures, traditionalMusic} from "../cultures.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {cultureLink, header, puzzleGrid, target} from "../dashboard-ui.js";
+
+const culturesPerSlide = 3;
 
 export function view() {
   const progress = getProgress();
@@ -14,6 +16,8 @@ export function view() {
   const lastExplore = cultures.find(item => item.id === progress.lastExplore?.id);
   const topicIndex = lastExplore?.entries.findIndex(([name]) => name === progress.lastExplore.topic) ?? -1;
   const exploreTopics = ["Traditional Dance", "Traditional Attire", "Traditional Architecture", "Traditional Food"];
+  const music = lastExplore ? traditionalMusic[lastExplore.id] : null;
+  const lastTopic = exploreTopics[topicIndex] ?? (music && progress.lastExplore.topic === music[0] ? "Traditional Music" : "");
   const last = progress.lastChallenge;
   const mode = last && Object.hasOwn(modes, last.mode) ? modes[last.mode] : null;
   const answered = mode ? progress.answered[last.mode] : [];
@@ -43,7 +47,7 @@ export function view() {
       <div><h2>💡 Last Explore</h2>
         ${lastExplore ? `<p class="dash-small">Explore Nusa</p>
           <a class="home-chevron-link" href="#culture/${lastExplore.id}">
-            <strong>${lastExplore.name}${topicIndex >= 0 ? ` – ${exploreTopics[topicIndex]}` : ""}</strong>
+            <strong>${lastExplore.name}${lastTopic ? ` – ${lastTopic}` : ""}</strong>
             <span class="home-chevron" aria-hidden="true"></span>
           </a>
           ${progress.badges.includes(lastExplore.id) ? '<p class="dash-small">Mini quiz completed!</p>' : ""}`
@@ -58,7 +62,10 @@ export function view() {
       </div>
     </section>
     <section class="dash-card"><h2><a class="home-chevron-link" href="#explore">Explore Nusa <span class="home-chevron" aria-hidden="true"></span></a></h2>
-      <div class="dash-carousel shortcuts" aria-label="Culture shortcuts" tabindex="0">${cultures.map(item => cultureLink(item, true)).join("")}</div>
+      <div class="dash-carousel shortcuts" id="home-culture-carousel" aria-label="Culture shortcuts" tabindex="0">${cultures.map(item => cultureLink(item, true)).join("")}</div>
+      <div class="carousel-dots" role="group" aria-label="Culture carousel pages">${Array.from({length:Math.ceil(cultures.length / culturesPerSlide)}, (_, index) =>
+        `<button type="button" aria-label="Show culture page ${index + 1}" aria-controls="home-culture-carousel" ${index === 0 ? 'aria-current="true"' : ""}></button>`,
+      ).join("")}</div>
     </section></div>`;
 }
 
@@ -76,6 +83,27 @@ export function mount(go) {
     };
     banner.src = config.homeBannerUrl;
   }
+  const carousel = app.querySelector("#home-culture-carousel");
+  const dots = [...app.querySelectorAll(".carousel-dots button")];
+  const positionFor = index => {
+    const card = carousel.children[index * culturesPerSlide];
+    const offset = card.getBoundingClientRect().left - carousel.getBoundingClientRect().left + carousel.scrollLeft;
+    return Math.max(0, Math.min(offset, carousel.scrollWidth - carousel.clientWidth));
+  };
+  dots.forEach((dot, index) => {
+    dot.onclick = () => carousel.scrollTo({
+      left:positionFor(index),
+      behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  });
+  carousel.addEventListener("scroll", () => {
+    const current = dots.reduce((closest, _, index) =>
+      Math.abs(positionFor(index) - carousel.scrollLeft) < Math.abs(positionFor(closest) - carousel.scrollLeft) ? index : closest, 0);
+    dots.forEach((dot, index) => {
+      if (index === current) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }, {passive:true});
   app.querySelector(".hero-logout").onclick = async () => {
     const {error} = await auth.signOut();
     if (error) notify(error.message, true);

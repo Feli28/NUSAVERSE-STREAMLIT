@@ -125,7 +125,7 @@ export function mount(go) {
     }
 
     host.dataset.step = page;
-    host.innerHTML = `<div class="detect-top"><button type="button" data-action="back" aria-label="Go back">‹</button>${header()}</div>
+    host.innerHTML = `<div class="detect-top">${page === "options" ? "" : '<button type="button" data-action="back" aria-label="Go back">‹</button>'}${header()}</div>
       ${title ? `<h1>${title}</h1>` : ""}${body}<p class="detect-status" role="status" aria-live="polite"></p>`;
     const intro = host.querySelector(".detect-art img");
     if (intro) {

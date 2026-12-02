@@ -20,7 +20,7 @@
 .dashboard p { margin-bottom: 8px; }
 .dashboard a { text-decoration: none; }
 .dash-brand { display: flex; align-items: center; }
-.dash-brand img { display: block; width: 110px; height: auto; }
+.dash-brand img { display: block; width: 68px; height: auto; }
 .home-hero {
   position: relative;
   isolation: isolate;
@@ -133,16 +133,36 @@
 .culture-card strong { display: block; padding: 3px 24px 0 4px; font-size: .85rem; }
 .culture-card.shortcut { flex-basis: 29%; padding: 0 0 4px; }
 .culture-card.shortcut strong { text-align: center; padding: 3px 3px 0; font-size: .72rem; }
+.culture-arrow, .gallery-arrow {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #b65341;
+  color: white;
+}
 .culture-arrow {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: var(--accent);
-  color: white;
-  border-radius: 50%;
-  width: 1.2rem;
-  height: 1.2rem;
-  text-align: center;
+}
+.culture-arrow::before, .gallery-arrow::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.culture-arrow::after, .gallery-arrow::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateX(2px) rotate(45deg);
 }
 .culture-art {
   --tint: #bad7ba;
@@ -292,3 +312,22 @@
 
 .home-page #home-greeting { display: block; }
 .home-page .hero-logout { color: #7c392c; font-size: .82rem; }
+
+.carousel-dots { display: flex; justify-content: center; align-items: center; }
+.carousel-dots button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; background: transparent; }
+.carousel-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c7bdb8; }
+.carousel-dots button[aria-current]::before { background: #b65a47; }
+.gallery-page { background: linear-gradient(#fff1e9, #fbded2 65%, #fff3e8); }
+.gallery-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.gallery-header > a { font-size: 1.7rem; line-height: 1; padding: 4px; }
+.gallery-banner { position: relative; overflow: hidden; aspect-ratio: 4 / 1; border-radius: 14px; }
+.gallery-banner > img, .gallery-banner > .culture-art { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.gallery-banner > span { position: absolute; bottom: 0; left: 0; padding: 3px 8px; background: #ffefe3; border-radius: 0 8px 0 0; font-size: .79rem; font-weight: 650; }
+.gallery-topics { display: grid; gap: 12px; margin: 12px 0; }
+.gallery-topic { border: 1px solid #e6a28f; border-radius: 12px; background: #fff3e9a0; }
+.gallery-topic summary { display: grid; grid-template-columns: 44% minmax(0, 1fr) 26px; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; list-style: none; cursor: pointer; }
+.gallery-topic summary::-webkit-details-marker { display: none; }
+.gallery-topic summary img, .gallery-placeholder { width: 100%; aspect-ratio: 1.44; border-radius: 8px; object-fit: cover; }
+.gallery-placeholder { display: grid; place-items: center; background: #f6dbc9; font-size: 1.6rem; }
+.gallery-topic[open] .gallery-arrow { transform: rotate(90deg); }
+.gallery-description { padding: 8px 12px 4px; }

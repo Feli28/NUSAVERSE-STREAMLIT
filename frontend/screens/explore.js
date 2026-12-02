@@ -1,7 +1,8 @@
 import {app} from "../ui.js";
-import {cultures, topics} from "../cultures.js";
+import {cultures, traditionalMusic} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
 import {badgeCollection, cultureArt, cultureLink, header} from "../dashboard-ui.js";
+import {imageAsset} from "../image-assets.js";
 import {miniQuiz} from "../quiz.js";
 
 export function view() {
@@ -12,13 +13,42 @@ export function view() {
     <section class="dash-card badge-card"><h2>Cultural Badges</h2>${badgeCollection(badges)}</section></div>`;
 }
 
+const galleryTopics = [
+  {id:"dance",label:"Traditional Dance",icon:"💃",entry:0},
+  {id:"music",label:"Traditional Music",icon:"♫"},
+  {id:"attire",label:"Traditional Attire",icon:"🧵",entry:1},
+  {id:"food",label:"Traditional Food",icon:"🍲",entry:3},
+];
+
+function galleryImage(culture, topic) {
+  const path = `assets/explore/${culture.id}/${topic}.webp`;
+  const source = imageAsset(path);
+  return source.startsWith("data:") ? source : null;
+}
+
 export const detail = {
   view(culture) {
-    return `<div class="dashboard"><header class="dash-heading"><a href="#explore" aria-label="Back to Explore">‹</a><h1>${culture.name} Culture</h1></header>
-      ${cultureArt(culture)}
-      <div class="culture-topics">${culture.entries.map(([name,text,icon],index) =>
-        `<details class="dash-card topic" data-topic="${index}"><summary>${icon} ${topics[index]} · ${name}</summary><p>${text}</p></details>`,
-      ).join("")}</div>
+    const banner = galleryImage(culture, "banner");
+    const [building, description] = culture.entries[2];
+    return `<div class="dashboard gallery-page">
+      <div class="gallery-header"><a href="#explore" aria-label="Back to Explore">‹</a>${header()}</div>
+      <div class="gallery-banner">
+        ${banner ? `<img src="${banner}" alt="">` : cultureArt(culture)}
+        <span>📍 ${culture.name} Culture</span>
+      </div>
+      <h1>Cultural Gallery</h1>
+      <p>Explore the arts and traditions of the ${culture.name} community.</p>
+      <div class="gallery-topics">${galleryTopics.map(({id,label,icon,entry}) => {
+        const [name,text] = entry === undefined ? traditionalMusic[culture.id] : culture.entries[entry];
+        const art = galleryImage(culture, id);
+        return `<details class="gallery-topic" data-topic="${name}">
+          <summary>${art ? `<img src="${art}" alt="">` : `<span class="gallery-placeholder" aria-hidden="true">${icon}</span>`}
+            <strong>${label}</strong><span class="gallery-arrow" aria-hidden="true"></span>
+          </summary>
+          <div class="gallery-description"><h2>${name}</h2><p>${text}</p></div>
+        </details>`;
+      }).join("")}</div>
+      <details class="dash-card topic architecture-topic" data-topic="${building}"><summary>Traditional Architecture</summary><p><strong>${building}</strong></p><p>${description}</p></details>
       <section class="dash-card"><h2>Mini Quiz</h2><p>Answer all four questions to earn a culture badge.</p>
         <button class="dash-button" id="start-mini" type="button">Start Mini Quiz</button><div id="mini-area"></div></section></div>`;
   },
@@ -27,12 +57,11 @@ export const detail = {
     saveProgress(progress => {
       if (previous?.id !== culture.id) progress.lastExplore = {id:culture.id, topic:null};
     });
-    for (const entry of app.querySelectorAll(".topic")) {
+    for (const entry of app.querySelectorAll("details[data-topic]")) {
       entry.addEventListener("toggle", () => {
         if (!entry.open || !entry.isConnected) return;
-        const index = Number(entry.dataset.topic);
         saveProgress(progress => {
-          progress.lastExplore = {id:culture.id, topic:culture.entries[index][0]};
+          progress.lastExplore = {id:culture.id, topic:entry.dataset.topic};
         });
       });
     }
