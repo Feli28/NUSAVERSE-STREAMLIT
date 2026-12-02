@@ -17,7 +17,7 @@ function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch (error) {
-    console.warn("Cache progres tidak bisa dibaca.", error);
+    console.warn("Could not read cached progress.", error);
     return null;
   }
 }
@@ -43,7 +43,7 @@ function persist(userId, state) {
       snapshot:state.snapshot, pending:state.pending,
     }));
   } catch (error) {
-    console.warn("Cache progres tidak bisa disimpan.", error);
+    console.warn("Could not save cached progress.", error);
   }
 }
 
@@ -103,8 +103,8 @@ async function flush(userId, state) {
     setIssue(userId, state, "");
     successful = true;
   } catch (error) {
-    console.warn("Sinkronisasi progres gagal.", error);
-    setIssue(userId, state, "Progres menunggu sinkronisasi. Coba lagi saat koneksi tersedia.");
+    console.warn("Progress sync failed.", error);
+    setIssue(userId, state, "Progress is waiting to sync. Try again when you are online.");
   } finally {
     state.pushing = false;
     if (successful) void flush(userId, state);
@@ -143,8 +143,8 @@ export function prepareProgress() {
       state.snapshot = fromRow(data);
       setIssue(userId, state, "");
     } catch (error) {
-      console.warn("Progres Supabase tidak bisa dimuat.", error);
-      setIssue(userId, state, "Progres cloud belum bisa dimuat. Cache perangkat dipakai.");
+      console.warn("Could not load progress from Supabase.", error);
+      setIssue(userId, state, "Cloud progress is unavailable. Showing progress saved on this device.");
     } finally {
       if (state.legacy) {
         const old = state.legacy;

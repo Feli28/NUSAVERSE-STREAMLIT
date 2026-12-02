@@ -21,7 +21,7 @@ export function submit(handler) {
     event.preventDefault();
     button.disabled = true;
     try {
-      if (!auth) throw new Error(configError || "Isi konfigurasi Supabase di config.js.");
+      if (!auth) throw new Error(configError || "Configure Supabase in Streamlit Secrets.");
       await handler(Object.fromEntries(new FormData(form)));
     } catch (error) {
       notify(error.message, true, status);

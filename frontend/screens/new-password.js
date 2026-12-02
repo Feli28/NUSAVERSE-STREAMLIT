@@ -8,13 +8,13 @@ export const html = `<section class="screen"><h1>Create New Password</h1>
 
 export function mount(go) {
   submit(async ({password, confirmation}) => {
-    if (!recovery || !session) throw new Error("Buka tautan reset yang valid dari email.");
-    if (password !== confirmation) throw new Error("Konfirmasi kata sandi tidak cocok.");
+    if (!recovery || !session) throw new Error("Open a valid reset link from your email.");
+    if (password !== confirmation) throw new Error("The passwords do not match.");
     const {error} = await auth.updateUser({password});
     if (error) throw error;
     const {error: auditError} = await client.rpc("log_event", {p_action: "password_reset_completed"});
     setAuthMessage(
-      auditError ? "Kata sandi berhasil diubah, tetapi pencatatan reset gagal." : "Kata sandi berhasil diubah.",
+      auditError ? "Your password was changed. The reset event could not be logged." : "Your password was changed.",
       Boolean(auditError),
     );
     finishRecovery();

@@ -44,6 +44,8 @@ export function predictInStreamlit(image, token, signal) {
 
 const root = document.querySelector("#app");
 new ResizeObserver(() => {
-  send("streamlit:setFrameHeight", {height:Math.ceil(root.getBoundingClientRect().height) + 48});
+  const marginBottom = parseFloat(getComputedStyle(root).marginBottom) || 0;
+  const height = Math.ceil(root.offsetTop + root.offsetHeight + marginBottom);
+  send("streamlit:setFrameHeight", {height});
 }).observe(root);
 send("streamlit:componentReady", {apiVersion:1});

@@ -34,7 +34,7 @@ video,canvas{width:100%;display:block;border-radius:10px}
 .controls button{padding:8px;background:#fff4ef;color:#572723}
 @media(min-width:650px){.phone{margin:22px auto;min-height:calc(100svh - 44px);border-radius:24px}}
 
-/* The Streamlit component sets its own height from its content. */
-.phone{min-height:680px}
+/* All routes use the same mobile frame, including when embedded in Streamlit. */
+.phone{height:clamp(650px,208vw,860px);min-height:0;overflow:auto}
 .screen{margin-top:clamp(60px,14vh,130px)}
 .detect-cultures{max-height:530px}

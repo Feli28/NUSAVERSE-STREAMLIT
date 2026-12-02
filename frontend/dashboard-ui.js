@@ -8,7 +8,7 @@ export const tabs = [
 ];
 
 export function nav(active) {
-  return '<nav class="dash-nav" aria-label="Menu utama">' + tabs.map(([id,icon,label]) =>
+  return '<nav class="dash-nav" aria-label="Main navigation">' + tabs.map(([id,icon,label]) =>
     `<a href="#${id}" ${id === active ? 'aria-current="page"' : ""}><span aria-hidden="true">${icon}</span>${label}</a>`,
   ).join("") + "</nav>";
 }
@@ -23,15 +23,15 @@ export function pointsLabel(points) {
 
 export function target(points) {
   const count = unlocks(points);
-  return count === 16 ? "Semua keping terbuka!" :
-    `<strong>${pieceCost - points % pieceCost} poin lagi</strong> untuk membuka keping #${count + 1}`;
+  return count === 16 ? "All pieces unlocked!" :
+    `<strong>${pieceCost - points % pieceCost} more points</strong> to unlock piece #${count + 1}`;
 }
 
 export function puzzleGrid(points, compact = false) {
   const opened = unlocks(points);
 
-  return `<ol class="puzzle-grid ${compact ? "compact" : ""}" aria-label="${opened} dari 16 keping terbuka">${Array.from({length:16}, (_, index) =>
-    `<li class="${index < opened ? "open" : "locked"}" aria-label="Keping ${index+1} ${index < opened ? "terbuka" : "terkunci"}">${index < opened
+  return `<ol class="puzzle-grid ${compact ? "compact" : ""}" aria-label="${opened} of 16 pieces unlocked">${Array.from({length:16}, (_, index) =>
+    `<li class="${index < opened ? "open" : "locked"}" aria-label="Piece ${index+1} ${index < opened ? "unlocked" : "locked"}">${index < opened
       ? `<img src="${imageAsset(`assets/puzzle/${String(index + 1).padStart(2,"0")}.${index === 15 ? "png" : "webp"}`)}" alt="" width="240" height="240">`
       : '<span aria-hidden="true">🔒</span>'}</li>`,
   ).join("")}</ol>`;
@@ -53,7 +53,7 @@ export function cultureLink(culture, compact = false) {
 export function badgeCollection(badges) {
   return `<div class="dash-carousel badges" aria-label="Koleksi badge" tabindex="0">${cultures.map(culture => {
       const earned = badges.includes(culture.id);
-      return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge diperoleh" : "badge terkunci"}"><div class="badge-art" aria-hidden="true">
+      return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge earned" : "badge locked"}"><div class="badge-art" aria-hidden="true">
         ${culture.id === "toraja"
           ? `<img src="${imageAsset("assets/puzzle/15.webp")}" alt="" loading="lazy"><span class="badge-name">Toraja</span>`
           : `<img src="${imageAsset(`assets/badges/${culture.id}.webp`)}" alt="" loading="lazy">`}

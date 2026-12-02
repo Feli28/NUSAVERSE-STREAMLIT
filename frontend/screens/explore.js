@@ -1,26 +1,26 @@
 import {app} from "../ui.js";
 import {cultures, topics} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
-import {badgeCollection, cultureArt, cultureLink, header, nav} from "../dashboard-ui.js";
+import {badgeCollection, cultureArt, cultureLink, header} from "../dashboard-ui.js";
 import {miniQuiz} from "../quiz.js";
 
 export function view() {
   const {badges} = getProgress();
   return `<div class="dashboard explore-page">${header()}<p class="explore-tag">⌖ Nusa Explore</p>
     <h1>Discover Indonesian Cultures</h1><p>Learn about the diverse cultures, traditions, and heritage across Indonesia!</p>
-    <div class="culture-list" aria-label="Daftar budaya" tabindex="0">${cultures.map(item => cultureLink(item)).join("")}</div>
-    <section class="dash-card badge-card"><h2>Cultural Badges</h2>${badgeCollection(badges)}</section>${nav("explore")}</div>`;
+    <div class="culture-list" aria-label="Cultures" tabindex="0">${cultures.map(item => cultureLink(item)).join("")}</div>
+    <section class="dash-card badge-card"><h2>Cultural Badges</h2>${badgeCollection(badges)}</section></div>`;
 }
 
 export const detail = {
   view(culture) {
-    return `<div class="dashboard"><header class="dash-heading"><a href="#explore" aria-label="Kembali ke Explore">‹</a><h1>${culture.name} Culture</h1></header>
+    return `<div class="dashboard"><header class="dash-heading"><a href="#explore" aria-label="Back to Explore">‹</a><h1>${culture.name} Culture</h1></header>
       ${cultureArt(culture)}
       <div class="culture-topics">${culture.entries.map(([name,text,icon],index) =>
         `<details class="dash-card topic" data-topic="${index}"><summary>${icon} ${topics[index]} · ${name}</summary><p>${text}</p></details>`,
       ).join("")}</div>
-      <section class="dash-card"><h2>Mini Quiz</h2><p>Jawab empat soal untuk memperoleh badge budaya.</p>
-        <button class="dash-button" id="start-mini" type="button">Mulai Mini Quiz</button><div id="mini-area"></div></section>${nav("explore")}</div>`;
+      <section class="dash-card"><h2>Mini Quiz</h2><p>Answer all four questions to earn a culture badge.</p>
+        <button class="dash-button" id="start-mini" type="button">Start Mini Quiz</button><div id="mini-area"></div></section></div>`;
   },
   mount(_go, culture) {
     const previous = getProgress().lastExplore;
@@ -45,7 +45,7 @@ export const detail = {
         `<fieldset><legend>${index+1}. ${question.prompt}</legend>${question.options.map((option,choice) =>
           `<label class="quiz-radio"><input type="radio" name="q${index}" value="${choice}" required>${option}</label>`,
         ).join("")}</fieldset>`,
-      ).join("")}<button class="dash-button" type="submit">Periksa Jawaban</button><p role="status"></p></form>`;
+      ).join("")}<button class="dash-button" type="submit">Check Answers</button><p role="status"></p></form>`;
       area.querySelector("form").onsubmit = event => {
         event.preventDefault();
         const answers = new FormData(event.currentTarget);
@@ -55,9 +55,9 @@ export const detail = {
           saveProgress(progress => {
             if (!progress.badges.includes(culture.id)) progress.badges.push(culture.id);
           });
-          area.innerHTML = '<p role="status">🏆 Badge berhasil dibuka!</p><a href="#explore">Lihat koleksi badge →</a>';
+          area.innerHTML = '<p role="status">🏆 Badge unlocked!</p><a href="#explore">View Badge Collection →</a>';
         } else {
-          feedback.textContent = `${correct} / ${questions.length} benar. Coba lagi!`;
+          feedback.textContent = `${correct} / ${questions.length} correct. Try again!`;
         }
       };
     };

@@ -1,7 +1,7 @@
 import {app, notify} from "../ui.js";
 import {auth, getProfile, session} from "../session.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
-import {header, nav, badgeCollection, puzzleGrid, target} from "../dashboard-ui.js";
+import {header, badgeCollection, puzzleGrid, target} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
 
 export function view() {
@@ -15,20 +15,20 @@ export function view() {
         <h1>Profile</h1><div class="profile-avatar" aria-hidden="true"></div>
         <h2 id="account-name"></h2><p id="account-email"></p>
       </section>
-      <section class="dash-card profile-summary"><h2>Progresmu</h2>
+      <section class="dash-card profile-summary"><h2>Your Stats</h2>
         <dl class="profile-stats">
           <div><dt>🏅 Badge</dt><dd>${progress.badges.length}/7</dd></div>
-          <div><dt>⭐ Poin</dt><dd>${points}/${maxPoints}</dd></div>
-          <div><dt>🧩 Keping</dt><dd>${pieces}/16</dd></div>
+          <div><dt>⭐ Points</dt><dd>${points}/${maxPoints}</dd></div>
+          <div><dt>🧩 Pieces</dt><dd>${pieces}/16</dd></div>
         </dl>
-        <progress max="${maxPoints}" value="${points}" aria-label="Progres poin"></progress>
+        <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress>
       </section>
       <button type="button" class="dash-button" id="account-signout">Log Out</button>
     </div>
-    <section class="dash-card"><h2>Koleksi Badge</h2>${badgeCollection(progress.badges)}</section>
-    <section class="dash-card"><h2>Puzzle Budaya</h2>${puzzleGrid(points)}
-      <p class="target">${target(points)}</p><a href="#puzzle">Lihat Puzzle →</a></section>
-    ${nav("account")}</div>`;
+    <section class="dash-card"><h2>Badge Collection</h2>${badgeCollection(progress.badges)}</section>
+    <section class="dash-card"><h2>Culture Puzzle</h2>${puzzleGrid(points)}
+      <p class="target">${target(points)}</p><a href="#puzzle">View Puzzle →</a></section>
+    </div>`;
 }
 
 export function mount(go) {

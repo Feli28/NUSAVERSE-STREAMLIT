@@ -10,10 +10,10 @@ export function mount() {
   const pendingEmail = sessionStorage.getItem("nusaverse-email");
   app.querySelector("#pending-email").textContent = pendingEmail || "";
   submit(async () => {
-    if (!pendingEmail) throw new Error("Kembali ke Sign Up untuk memasukkan email.");
+    if (!pendingEmail) throw new Error("Go back to Sign Up to enter your email.");
     const {error} = await auth.resend({
       type: "signup", email: pendingEmail, options: {emailRedirectTo: callback("confirm")},
     });
     if (error) throw error;
-    notify("Tautan verifikasi dikirim ulang.");
+    notify("Verification link sent again.");
   });}

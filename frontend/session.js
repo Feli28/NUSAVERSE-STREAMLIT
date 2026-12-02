@@ -22,7 +22,7 @@ let callbackError = authParams.get("error_description") || new URLSearchParams(l
 
 async function checkProfile() {
   const userId = session?.user.id;
-  if (!userId) throw new Error("Sesi tidak tersedia. Silakan masuk kembali.");
+  if (!userId) throw new Error("Your session is unavailable. Please sign in again.");
   if (profile?.id === userId) return profile;
 
   if (profileRequest?.userId !== userId) {
@@ -35,10 +35,10 @@ async function checkProfile() {
   const request = profileRequest;
   try {
     const {data, error} = await request.promise;
-    if (session?.user.id !== userId) throw new Error("Sesi sudah berubah.");
-    if (error) throw new Error("Profil gagal diperiksa. Coba masuk kembali.");
-    if (!data) throw new Error("Profil akun belum tersedia. Hubungi admin.");
-    if (!data.is_active) throw new Error("Akun ini dinonaktifkan.");
+    if (session?.user.id !== userId) throw new Error("Your session has changed.");
+    if (error) throw new Error("Could not verify your profile. Please sign in again.");
+    if (!data) throw new Error("Your profile is unavailable. Contact an administrator.");
+    if (!data.is_active) throw new Error("This account is disabled.");
     profile = data;
     return profile;
   } finally {
@@ -63,7 +63,7 @@ export async function openAccount({recordLogin = false, navigate = true} = {}) {
   if (recordLogin) {
     const {error} = await client.rpc("touch_login");
     if (error) {
-      authMessage = "Login berhasil, tetapi pencatatan login gagal.";
+      authMessage = "You are signed in. The sign-in event could not be logged.";
       authMessageIsError = true;
     }
   }

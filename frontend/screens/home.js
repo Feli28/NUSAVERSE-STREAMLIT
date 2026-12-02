@@ -1,3 +1,4 @@
+import {imageAsset} from "../image-assets.js";
 import {quizzes} from "../challenge-questions.js";
 import {modes} from "./challenge.js";
 import {config} from "../config.js";
@@ -5,20 +6,24 @@ import {app, notify} from "../ui.js";
 import {auth, getProfile} from "../session.js";
 import {cultures} from "../cultures.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
-import {cultureLink, header, nav, puzzleGrid, target} from "../dashboard-ui.js";
+import {cultureLink, puzzleGrid, target} from "../dashboard-ui.js";
 
 export function view() {
   const progress = getProgress();
   const points = score(progress);
   const lastExplore = cultures.find(item => item.id === progress.lastExplore?.id);
+  const topicIndex = lastExplore?.entries.findIndex(([name]) => name === progress.lastExplore.topic) ?? -1;
+  const exploreTopics = ["Traditional Dance", "Traditional Attire", "Traditional Architecture", "Traditional Food"];
   const last = progress.lastChallenge;
   const mode = last && Object.hasOwn(modes, last.mode) ? modes[last.mode] : null;
   const answered = mode ? progress.answered[last.mode] : [];
   const index = mode ? quizzes[last.mode].findIndex(question => !answered.includes(question.id)) : -1;
   const round = index < 0 ? 0 : Math.floor(index / mode.size) + 1;
-  const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "8/8 round selesai";
-  return `<div class="dashboard">
-    <section class="home-hero">${header()}<button class="link hero-logout" type="button">Log Out</button>
+  const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "All 8 rounds completed";
+  return `<div class="dashboard home-page">
+    <section class="home-hero"><header class="home-brand">
+      <span aria-hidden="true"><img src="${imageAsset("logo.png")}" alt=""></span><strong>NUSAVERSE</strong>
+    </header><button class="link hero-logout" type="button">Log Out</button>
       <strong id="home-greeting">Hi!</strong><p>Ready to explore Indonesia?</p>
       <span class="hero-art" aria-hidden="true">⛰️ ☀️</span>
     </section>
@@ -38,15 +43,25 @@ export function view() {
     </section>
     <section class="dash-card home-activity">
       <div><h2>💡 Last Explore</h2>
-        ${lastExplore ? `<a href="#culture/${lastExplore.id}"><strong>${lastExplore.name}</strong> →</a><p class="dash-small" id="last-topic"></p>`
-          : '<p class="dash-small">Belum ada budaya yang dibuka.</p><a href="#explore">Mulai Explore →</a>'}</div>
-      <div><h2>⚡ Continue Your Journey</h2>
-        ${mode ? `<strong>${mode.label}</strong><p class="dash-small">${next}</p>` : '<p class="dash-small">Belum ada aktivitas Challenge.</p>'}
-        <a class="dash-button" href="#challenge${round ? `/${last.mode}/${round}` : ""}">${round ? "Lanjutkan" : "Play Challenge"} →</a></div>
+        ${lastExplore ? `<p class="dash-small">Explore Nusa</p>
+          <a class="home-chevron-link" href="#culture/${lastExplore.id}">
+            <strong>${lastExplore.name}${topicIndex >= 0 ? ` – ${exploreTopics[topicIndex]}` : ""}</strong>
+            <span class="home-chevron" aria-hidden="true"></span>
+          </a>
+          ${progress.badges.includes(lastExplore.id) ? '<p class="dash-small">Mini quiz completed!</p>' : ""}`
+          : '<p class="dash-small">No cultures explored yet.</p><a class="home-chevron-link" href="#explore">Start Exploring <span class="home-chevron" aria-hidden="true"></span></a>'}</div>
+      <div><h2>⚡ Continue Your Journey!</h2>
+        <div class="home-challenge">
+          ${last?.mode === "picture" ? `<img src="${imageAsset(quizzes.picture[0].visual)}" alt="">` : '<span aria-hidden="true">📋</span>'}
+          <div>${mode ? `<p class="dash-small">Challenge</p><strong>${mode.label}</strong><p class="dash-small">${next}</p>` : '<strong>Challenge</strong><p class="dash-small">Play a quiz to earn points.</p>'}
+            <a class="dash-button" href="#challenge${round ? `/${last.mode}/${round}` : ""}">${round ? "Continue" : "Play"} →</a>
+          </div>
+        </div>
+      </div>
     </section>
-    <section class="dash-card"><h2><a href="#explore">Explore Nusa →</a></h2>
-      <div class="dash-carousel shortcuts" aria-label="Pintasan budaya" tabindex="0">${cultures.map(item => cultureLink(item, true)).join("")}</div>
-    </section>${nav("home")}</div>`;
+    <section class="dash-card"><h2><a class="home-chevron-link" href="#explore">Explore Nusa <span class="home-chevron" aria-hidden="true"></span></a></h2>
+      <div class="dash-carousel shortcuts" aria-label="Culture shortcuts" tabindex="0">${cultures.map(item => cultureLink(item, true)).join("")}</div>
+    </section></div>`;
 }
 
 export function mount(go) {
@@ -63,8 +78,6 @@ export function mount(go) {
     };
     banner.src = config.homeBannerUrl;
   }
-  const topic = app.querySelector("#last-topic");
-  if (topic) topic.textContent = getProgress().lastExplore?.topic || "Explore Nusa";
   app.querySelector(".hero-logout").onclick = async () => {
     const {error} = await auth.signOut();
     if (error) notify(error.message, true);

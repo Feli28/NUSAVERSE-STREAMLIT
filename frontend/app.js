@@ -31,7 +31,7 @@ function render() {
   cleanup = () => {};
   const [route, parameter, round, ...extra] = location.hash.slice(1).split("/");
   if (checkingAuth) {
-    app.textContent = "Memeriksa sesi…";
+    app.textContent = "Checking your session…";
     return;
   }
   const privateRoute = Object.hasOwn(privateScreens, route);
@@ -44,7 +44,7 @@ function render() {
   if (privateRoute) {
     const pending = prepareProgress();
     if (pending) {
-      app.textContent = "Memuat progres…";
+      app.textContent = "Loading your progress…";
       if (loadingProgress !== pending) {
         loadingProgress = pending;
         void pending.finally(() => {
@@ -66,9 +66,13 @@ function render() {
   const screen = privateRoute ? privateScreens[route] : Object.hasOwn(publicScreens,route) ? publicScreens[route] : welcome;
   const argument = route === "culture" ? culture : route === "challenge" ? {mode:parameter, round:round === "lanjut" ? round : Number(round)} : parameter;
   app.classList.toggle("dashboard-shell",privateRoute);
-  app.innerHTML = (screen.view?.(argument) ?? screen.html) + (route === "detect" ? nav("detect") : "") +
-    '<div class="notice" role="status" aria-live="polite"></div>' +
-    (privateRoute ? '<div id="progress-sync" class="notice" role="status" hidden></div>' : "");
+  const screenContent = screen.view?.(argument) ?? screen.html;
+  const notice = '<div class="notice" role="status" aria-live="polite"></div>';
+  const activeTab = {culture:"explore", puzzle:"home"}[route] ?? route;
+  app.innerHTML = privateRoute
+    ? `<div class="dash-content" tabindex="0" aria-label="Page content">${screenContent}</div>
+      <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${nav(activeTab)}`
+    : screenContent + notice;
   showProgressStatus();
   if (configError && screen !== welcome) notify(configError,true);
   if (route === "signin" || route === "home") {

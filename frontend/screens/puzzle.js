@@ -3,7 +3,7 @@ import {pointsLabel, puzzleGrid, target} from "../dashboard-ui.js";
 
 export function view() {
   const points = score();
-  return `<div class="dashboard"><header class="dash-heading"><a href="#home" aria-label="Kembali ke Home">‹</a>
+  return `<div class="dashboard"><header class="dash-heading"><a href="#home" aria-label="Back to Home">‹</a>
     <h1>Your Culture Puzzle</h1>${pointsLabel(points)}</header>
     <section class="dash-card large-puzzle"><h2>Discover Indonesian Cultures</h2>
       <p>${unlocks(points)} / 16 Open Pieces</p>${puzzleGrid(points)}

@@ -8,6 +8,6 @@ export function mount() {
   submit(async ({email}) => {
     const {error} = await auth.resetPasswordForEmail(email.trim(), {redirectTo: callback("recovery")});
     if (error) throw error;
-    notify("Jika email terdaftar, tautan reset akan dikirim.");
+    notify("If the email is registered, you will receive a reset link.");
   });
 }

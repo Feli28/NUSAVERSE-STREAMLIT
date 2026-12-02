@@ -2,11 +2,11 @@ import {app} from "../ui.js";
 import {quizzes} from "../challenge-questions.js";
 import {imageAsset} from "../image-assets.js";
 import {getProgress, saveProgress, score, reward, unlocks, maxPoints} from "../progress.js";
-import {header, nav, pointsLabel} from "../dashboard-ui.js";
+import {header, pointsLabel} from "../dashboard-ui.js";
 
 export const modes = {
-  quick:{label:"Quick Quiz", size:5, unit:"Soal"},
-  picture:{label:"Guess the Picture", size:2, unit:"Gambar"},
+  quick:{label:"Quick Quiz", size:5, unit:"Question", description:"Answer questions about Indonesian culture."},
+  picture:{label:"Guess the Picture", size:2, unit:"Picture", description:"Identify the culture shown in each picture."},
 };
 
 function escapeText(text) {
@@ -15,8 +15,8 @@ function escapeText(text) {
 }
 
 const roundNames = [
-  "Pemula", "Jelajah Nusa", "Kenali Budaya", "Langkah Berikutnya",
-  "Makin Kenal", "Penjelajah Nusa", "Ahli Budaya", "Nusa Master",
+  "Beginner", "Explore Nusa", "Discover Culture", "Next Steps",
+  "Go Deeper", "Nusa Explorer", "Culture Expert", "Nusa Master",
 ];
 
 function getRounds(mode, progress) {
@@ -37,7 +37,7 @@ function completeRound(round) {
 }
 
 function heading(title, back, points) {
-  return `<header class="dash-heading"><a href="${back}" aria-label="Kembali">‹</a>
+  return `<header class="dash-heading"><a href="${back}" aria-label="Back">‹</a>
     <h1>${title}</h1>${pointsLabel(points)}</header>`;
 }
 
@@ -46,20 +46,20 @@ export function view({mode, round}) {
   const points = score(progress);
   if (!mode) {
     return `<div class="dashboard challenge-page">${header()}
-      <h1>Challenge</h1><p>Uji pengetahuanmu dan kumpulkan poin.</p>
-      <section class="dash-card challenge-progress" aria-label="Progres Challenge"><div>
-        <strong>⭐ ${points} / ${maxPoints} poin</strong>
-        <progress max="${maxPoints}" value="${points}" aria-label="Progres poin"></progress></div>
-        <a href="#puzzle">🧩 ${unlocks(points)} / 16 keping</a></section>
-      <h2>Pilih permainan</h2>
+      <h1>Challenge</h1><p>Test your knowledge and earn points!</p>
+      <section class="dash-card challenge-progress" aria-label="Challenge progress"><div>
+        <strong>⭐ ${points} / ${maxPoints} points</strong>
+        <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress></div>
+        <a href="#puzzle">🧩 ${unlocks(points)} / 16 pieces</a></section>
+      <h2>Choose Your Challenge</h2>
       ${Object.entries(modes).map(([id, config]) => {
         const completed = getRounds(id, progress).filter(completeRound).length;
         return `<a class="dash-card challenge-mode" href="#challenge/${id}">
           ${id === "picture" ? `<img src="${imageAsset(quizzes.picture[0].visual)}" alt="">` : '<span class="challenge-mode-icon" aria-hidden="true">📋</span>'}
-          <div><h3>${config.label}</h3><p>${completed}/8 round selesai</p>
-          <span class="challenge-reward">+${reward[id]} poin per jawaban benar</span></div>
-          <span class="challenge-play">Main →</span></a>`;
-      }).join("")}${nav("challenge")}</div>`;
+          <div><h3>${config.label}</h3><p>${config.description}</p><p>${completed} of 8 rounds completed</p>
+          <span class="challenge-reward">+${reward[id]} points per correct answer</span></div>
+          <span class="challenge-play">Play →</span></a>`;
+      }).join("")}</div>`;
   }
 
   const {label, size, unit} = modes[mode];
@@ -67,23 +67,23 @@ export function view({mode, round}) {
   const active = rounds.find(item => !completeRound(item));
   if (round === "lanjut" || (round && (!active || round <= active.number))) {
     return `<div class="dashboard challenge-page">${header()}${heading(label, "#challenge/" + mode, points)}
-      <div id="quiz-area"></div>${nav("challenge")}</div>`;
+      <div id="quiz-area"></div></div>`;
   }
 
   return `<div class="dashboard challenge-page">${header()}${heading(label, "#challenge", points)}
-    <p>${size} ${unit.toLowerCase()} per round · +${reward[mode]} poin per jawaban benar</p>
-    ${round ? '<p role="status">Selesaikan round sebelumnya untuk membuka round ini.</p>' : ""}
+    <p>${size} ${unit.toLowerCase()}s per round · +${reward[mode]} points per correct answer</p>
+    ${round ? '<p role="status">Complete the previous round to unlock this one.</p>' : ""}
     <ol class="round-list">${rounds.map(item => {
       const done = completeRound(item);
       const current = item === active;
-      const status = done ? "✓ Selesai" : current ? "Siap dimainkan" : "🔒 Terkunci";
+      const status = done ? "✓ Completed" : current ? "Ready to play" : "🔒 Locked";
       return `<li class="dash-card round-card${current ? " round-current" : ""}">
         <div><h2>Round ${item.number} — ${item.name}</h2>
-        <p>${status} · ${size - item.remaining.length}/${size} ${unit.toLowerCase()} · ${size * reward[mode]} poin maks.</p></div>
+        <p>${status} · ${size - item.remaining.length}/${size} ${unit.toLowerCase()} · ${size * reward[mode]} points max.</p></div>
         ${done || current ? `<a class="dash-button" href="#challenge/${mode}/${item.number}"
-          aria-label="${done ? "Lihat hasil" : "Mainkan"} Round ${item.number}">${done ? "Hasil" : item.remaining.length < size ? "Lanjutkan" : "Mulai"} →</a>` : ""}
+          aria-label="${done ? "View results for" : "Play"} Round ${item.number}">${done ? "Results" : item.remaining.length < size ? "Continue" : "Start"} →</a>` : ""}
       </li>`;
-    }).join("")}</ol>${nav("challenge")}</div>`;
+    }).join("")}</ol></div>`;
 }
 
 export function mount(_go, {mode, round}) {
@@ -103,13 +103,13 @@ export function mount(_go, {mode, round}) {
     const question = current.remaining[0];
     if (!question) {
       const next = rounds.find(item => !completeRound(item));
-      area.innerHTML = `<section class="dash-card"><h2 tabindex="-1">${title} selesai!</h2>
-        <p>${size}/${size} ${unit.toLowerCase()} benar · ${size * reward[mode]}/50 poin round</p>
-        <p>${newPieces ? "🧩 1 keping puzzle baru terbuka! · " : ""}${unlocks(score(progress))}/16 keping terkumpul</p>
+      area.innerHTML = `<section class="dash-card"><h2 tabindex="-1">${title} complete!</h2>
+        <p>${size}/${size} ${unit.toLowerCase()}s correct · ${size * reward[mode]}/50 round points</p>
+        <p>${newPieces ? "🧩 1 new puzzle piece unlocked! · " : ""}${unlocks(score(progress))}/16 pieces collected</p>
         <div class="round-actions">
-          ${next ? `<a class="dash-button" href="#challenge/${mode}/${next.number}">Lanjut ke Round ${next.number} →</a>` :
-          '<a class="dash-button" href="#challenge">Pilih mode Challenge →</a>'}
-          <a href="#puzzle">Lihat puzzle →</a>
+          ${next ? `<a class="dash-button" href="#challenge/${mode}/${next.number}">Continue to Round ${next.number} →</a>` :
+          '<a class="dash-button" href="#challenge">Choose a Challenge →</a>'}
+          <a href="#puzzle">View Puzzle →</a>
         </div></section>`;
       if (shouldFocus) area.querySelector("h2").focus();
       return;
@@ -119,11 +119,11 @@ export function mount(_go, {mode, round}) {
     saveProgress(state => { state.lastChallenge = {mode,index,finished:false}; });
     area.innerHTML = `<section class="dash-card quiz-card"><h2 tabindex="-1">${title}</h2>
       <p class="challenge-reward">${unit} ${current.questions.indexOf(question) + 1}/${size}</p>
-      ${question.visual ? `<img class="quiz-image" src="${escapeText(imageAsset(question.visual))}" alt="Ilustrasi petunjuk budaya">` : ""}
+      ${question.visual ? `<img class="quiz-image" src="${escapeText(imageAsset(question.visual))}" alt="Culture clue illustration">` : ""}
       <p class="quiz-prompt">${escapeText(question.prompt)}</p><div class="quiz-options">${question.options.map((option, choice) =>
         `<button class="quiz-option" type="button" data-option="${choice}"><span aria-hidden="true">${String.fromCharCode(65 + choice)}.</span> ${escapeText(option)}</button>`,
       ).join("")}</div><p class="quiz-feedback" role="status"></p>
-      <button class="dash-button" id="next-question" type="button" hidden>${current.remaining.length === 1 ? "Lihat hasil round" : "Selanjutnya"} →</button></section>`;
+      <button class="dash-button" id="next-question" type="button" hidden>${current.remaining.length === 1 ? "View results for round" : "Next Question"} →</button></section>`;
     if (shouldFocus) area.querySelector("h2").focus();
     const feedback = area.querySelector(".quiz-feedback");
     const next = area.querySelector("#next-question");
@@ -132,7 +132,7 @@ export function mount(_go, {mode, round}) {
       button.onclick = () => {
         if (button.disabled) return;
         if (question.options[Number(button.dataset.option)] !== question.answer) {
-          feedback.textContent = "Belum tepat. Coba jawaban lain.";
+          feedback.textContent = "Not quite. Try another answer.";
           return;
         }
         const before = score();
@@ -145,7 +145,7 @@ export function mount(_go, {mode, round}) {
         const pieces = unlocks(points) - unlocks(before);
         for (const option of options) option.disabled = true;
         button.classList.add("quiz-correct");
-        feedback.textContent = `Benar!${points > before ? ` +${reward[mode]} poin.` : ""}${pieces ? " 🧩 Keping puzzle baru terbuka." : ""}`;
+        feedback.textContent = `Correct!${points > before ? ` +${reward[mode]} points.` : ""}${pieces ? " 🧩 New puzzle piece unlocked." : ""}`;
         app.querySelector(".points-pill").textContent = `⭐ ${points}`;
         next.hidden = false;
         next.onclick = () => showQuestion(pieces, true);
