@@ -19,8 +19,8 @@
 .dashboard h2 { margin: 0 0 8px; font-size: 1rem; line-height: 1.22; }
 .dashboard p { margin-bottom: 8px; }
 .dashboard a { text-decoration: none; }
-.dash-brand { display: flex; align-items: center; min-height: 34px; }
-.dash-brand img { display: block; width: 110px; height: 56px; object-fit: contain; }
+.dash-brand { display: flex; align-items: center; }
+.dash-brand img { display: block; width: 110px; height: auto; }
 .home-hero {
   position: relative;
   isolation: isolate;
@@ -290,12 +290,5 @@
 .home-page .shortcut strong { position: absolute; inset: auto 0 0; padding: 8px 3px 3px; color: white; background: linear-gradient(transparent, #2b160bd9); }
 @media (max-width: 355px) { .home-challenge { grid-template-columns: 1fr; } .home-challenge > :first-child { display: none; } }
 
-.home-brand { display: flex; align-items: center; gap: 7px; width: fit-content; }
-.home-brand span { display: block; width: 54px; height: 28px; overflow: hidden; }
-.home-brand img { display: block; width: 54px; }
-.home-brand strong { font-size: 1rem; letter-spacing: .075em; }
-.home-page #home-greeting, .home-page .home-hero p { display: block; margin-left: 61px; }
+.home-page #home-greeting { display: block; }
 .home-page .hero-logout { color: #7c392c; font-size: .82rem; }
-@media (max-width: 355px) {
-  .home-page #home-greeting, .home-page .home-hero p { margin-left: 0; }
-}

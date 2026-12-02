@@ -6,7 +6,7 @@ import {app, notify} from "../ui.js";
 import {auth, getProfile} from "../session.js";
 import {cultures} from "../cultures.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
-import {cultureLink, puzzleGrid, target} from "../dashboard-ui.js";
+import {cultureLink, header, puzzleGrid, target} from "../dashboard-ui.js";
 
 export function view() {
   const progress = getProgress();
@@ -21,9 +21,7 @@ export function view() {
   const round = index < 0 ? 0 : Math.floor(index / mode.size) + 1;
   const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "All 8 rounds completed";
   return `<div class="dashboard home-page">
-    <section class="home-hero"><header class="home-brand">
-      <span aria-hidden="true"><img src="${imageAsset("logo.png")}" alt=""></span><strong>NUSAVERSE</strong>
-    </header><button class="link hero-logout" type="button">Log Out</button>
+    <section class="home-hero">${header()}<button class="link hero-logout" type="button">Log Out</button>
       <strong id="home-greeting">Hi!</strong><p>Ready to explore Indonesia?</p>
       <span class="hero-art" aria-hidden="true">⛰️ ☀️</span>
     </section>

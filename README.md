@@ -2,6 +2,53 @@
 
 Satu aplikasi Streamlit menampilkan UI NUSAVERSE dan menjalankan model Antro. UI HTML, CSS, JavaScript dipaketkan sebagai komponen Streamlit agar layout, kartu, banner, dan Live Cam mengikuti versi NUSAVERSE yang sudah ada. Model dipanggil oleh Python dalam proses Streamlit. Supabase menangani autentikasi dan penyimpanan progres.
 
+## Challenge dan Profile
+
+- Quick Quiz berisi 8 round × 5 soal. Setiap jawaban benar memberi 10 poin, hingga 400 poin.
+- Guess the Picture berisi 8 round × 2 soal gambar. Setiap jawaban benar memberi 25 poin, hingga 400 poin.
+- Round 1 langsung terbuka di tiap mode. Jawaban yang salah bisa dicoba lagi di soal yang sama. Setiap soal hanya memberi poin sekali. Menyelesaikan semua soal dalam round membuka round berikutnya.
+- Setiap 50 poin gabungan membuka satu keping puzzle. Semua 16 keping terbuka pada 800 poin.
+- Home mencatat mode terakhir dan menampilkan round serta soal berikutnya. Profile menampilkan nama, email, skor, koleksi badge dari mini quiz Explore, dan keping puzzle yang sudah terbuka.
+
+Kode memakai ID soal dan tabel progres yang sudah ada. ZIP ini sudah berisi 40 soal teks dan 16 soal ilustrasi yang bisa kamu ganti. Ilustrasi soal contoh dibuat dengan AI. Profile memakai latar yang disediakan pemilik proyek.
+
+## Cara menambah atau mengganti soal
+
+1. Buka `frontend/challenge-questions.js`. Bagian `quick` untuk Quick Quiz dan `picture` untuk Guess the Picture. Komentar `// Round 1` sampai `// Round 8` menandai awal tiap round.
+2. Ganti isi slot yang sudah tersedia dengan pertanyaanmu. Pertahankan urutan dan ID: `0–39` untuk `quick` dan `0–15` untuk `picture`. ID dimulai dari nol di tiap mode dan dipakai untuk menyimpan jawaban benar. Jika pemain sudah menjawab ID tertentu, mengganti isi slot tersebut tidak membuat pemain mengulangnya.
+3. Isi `prompt` dengan kalimat soal dan `options` dengan empat pilihan berbeda. Isi `answer` dengan teks pilihan yang benar persis, termasuk kapitalisasi dan tanda baca. Huruf A–D tampil otomatis.
+4. Untuk soal gambar, masukkan gambar ke `frontend/assets/challenge/`, lalu isi `visual` dengan lokasi relatif dari folder `frontend`, misalnya `assets/challenge/tongkonan.webp`. Isi gambar dapat berupa WebP, PNG, atau JPG. Pakai nama file huruf kecil tanpa spasi.
+5. Jalankan `python tools/bundle_images.py` dari folder yang berisi `app.py` setelah menambah atau mengganti gambar. Buka ulang aplikasi dan uji jawaban benar, jawaban salah, dan perpindahan ke round berikutnya.
+
+Contoh ganti slot pertama di bagian `quick`:
+
+```js
+{
+  id: 0,
+  prompt: "Dari mana alat musik Pa’pompang berasal?",
+  options: ["Jawa", "Toraja", "Papua", "Kalimantan"],
+  answer: "Toraja",
+},
+```
+
+Contoh ganti slot pertama di bagian `picture` setelah menyimpan gambar Tongkonan:
+
+```js
+{
+  id: 0,
+  prompt: "Apa nama rumah adat pada gambar ini?",
+  options: ["Joglo", "Tongkonan", "Baileo", "Honai"],
+  answer: "Tongkonan",
+  visual: "assets/challenge/tongkonan.webp",
+},
+```
+
+Isi 5 slot per round di `quick` dan 2 slot per round di `picture`. Pertahankan jumlah slot agar seluruh round bisa dimainkan dan skor maksimal tetap 800.
+
+### Mengganti latar Profile
+
+Ganti `frontend/assets/profile-background.webp` dengan gambar vertikal milikmu memakai nama dan format yang sama, lalu jalankan ulang `python tools/bundle_images.py`.
+
 ## Siapkan model dan Supabase
 
 1. Salin `antro_own_1738_svm.pkl` dan `antro_own_1738_scaler.pkl` dari backend NUSAVERSE ke folder `models/`. Jika punya `face_landmarker.task`, salin ke folder itu juga. MediaPipe akan mencoba mengunduhnya saat pertama diperlukan jika belum ada.
