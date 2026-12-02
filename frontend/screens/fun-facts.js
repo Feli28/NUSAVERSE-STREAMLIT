@@ -1,8 +1,11 @@
 import {app} from "../ui.js";
 import {cultureFacts} from "../culture-facts.js";
-import {cultureArt} from "../dashboard-ui.js";
+import {imageAsset} from "../image-assets.js";
 import {saveProgress} from "../progress.js";
 import {detail as gallery} from "./explore.js";
+
+// Horizontal crop positions keep faces centered inside the portrait frame.
+const portraitPosition = {ambon:50, batak:6, chinese:10, javanese:4, kalimantan:10, papuan:9, toraja:52};
 
 export function view({culture,index}) {
   const entries = cultureFacts[culture.id];
@@ -19,7 +22,9 @@ export function view({culture,index}) {
             <h2>${entries[index][0]}</h2>
             <p>${entries[index][1]}</p>
           </div>
-          ${cultureArt(culture)}
+          <div class="fact-illustration" style="--portrait-horizontal:${portraitPosition[culture.id]}%">
+            <img alt="">
+          </div>
         </article>
       </div>
       <footer class="fact-book-footer">
@@ -42,6 +47,9 @@ export function mount(go, {culture,index,fromGallery}) {
   const body = dialog.querySelector(".fact-book-body");
   const heading = sheet.querySelector("h2");
   const description = sheet.querySelector("p");
+  const illustration = sheet.querySelector(".fact-illustration");
+  const image = illustration.querySelector("img");
+  const portrait = imageAsset(`assets/cultures/${culture.id}.webp`);
   const counter = dialog.querySelector(".fact-book-counter");
   const dots = [...dialog.querySelectorAll(".carousel-dots button")];
   const [previous,next] = dialog.querySelectorAll(".fact-book-arrow");
@@ -50,8 +58,20 @@ export function mount(go, {culture,index,fromGallery}) {
   let turn;
   let turningOut = false;
 
+  function showIllustration(path) {
+    illustration.classList.toggle("fact-portrait", !path);
+    image.src = path ? imageAsset(path) : portrait;
+  }
+
+  image.addEventListener("error", () => {
+    if (!illustration.classList.contains("fact-portrait")) showIllustration();
+  });
+
   function update() {
-    [heading.textContent,description.textContent] = entries[index];
+    const [title, text, art] = entries[index];
+    heading.textContent = title;
+    description.textContent = text;
+    showIllustration(art);
     counter.textContent = `Fact ${index + 1} of ${entries.length}`;
     previous.setAttribute("aria-disabled", String(index === 0));
     next.setAttribute("aria-disabled", String(index === entries.length - 1));
