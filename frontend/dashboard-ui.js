@@ -50,14 +50,19 @@ export function cultureLink(culture, compact = false) {
   </a>`;
 }
 
+export function badgeArt(culture, earned) {
+  const source = imageAsset(`assets/badges/${culture.id}.webp`);
+  const fallback = culture.id === "toraja" && !source.startsWith("data:");
+  return `<div class="badge-art" aria-hidden="true">
+    <img src="${fallback ? imageAsset("assets/puzzle/15.webp") : source}" alt="" loading="lazy">
+    ${fallback ? '<span class="badge-name">Toraja</span>' : ""}
+    ${earned ? "" : '<span class="badge-lock">🔒</span>'}
+  </div>`;
+}
+
 export function badgeCollection(badges) {
-  return `<div class="dash-carousel badges" aria-label="Koleksi badge" tabindex="0">${cultures.map(culture => {
-      const earned = badges.includes(culture.id);
-      return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge earned" : "badge locked"}"><div class="badge-art" aria-hidden="true">
-        ${culture.id === "toraja"
-          ? `<img src="${imageAsset("assets/puzzle/15.webp")}" alt="" loading="lazy"><span class="badge-name">Toraja</span>`
-          : `<img src="${imageAsset(`assets/badges/${culture.id}.webp`)}" alt="" loading="lazy">`}
-        ${earned ? "" : '<span class="badge-lock">🔒</span>'}
-      </div></a>`;
-    }).join("")}</div>`;
+  return `<div class="dash-carousel badges" aria-label="Cultural badges" tabindex="0">${cultures.map(culture => {
+    const earned = badges.includes(culture.id);
+    return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge earned" : "badge locked"}">${badgeArt(culture, earned)}</a>`;
+  }).join("")}</div>`;
 }

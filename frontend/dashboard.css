@@ -331,3 +331,24 @@
 .gallery-placeholder { display: grid; place-items: center; background: #f6dbc9; font-size: 1.6rem; }
 .gallery-topic[open] .gallery-arrow { transform: rotate(90deg); }
 .gallery-description { padding: 8px 12px 4px; }
+
+.badge-collection-link { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.badge-page { background: linear-gradient(#fff2e8, #fbded3); }
+.badge-eyebrow { display: inline-block; background: #f2cbbd; border-radius: 999px; padding: 3px 13px; font-size: .77rem; }
+.badge-page h1 { margin-top: 7px; }
+.badge-page > p { font-size: .88rem; }
+.badge-summary { background: #fff3edad; margin-block: 13px; }
+.badge-summary h2 { font-size: .85rem; font-weight: 500; margin-bottom: 4px; }
+.badge-summary progress { display: block; width: 100%; height: 10px; accent-color: #ad4d3b; margin: 4px 0; }
+.badge-summary small { color: #74524c; }
+.badge-filters { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 3px; border-radius: 12px; background: #f2c5b5; padding: 4px; margin: 16px 0 10px; }
+.badge-filters button { min-height: 36px; padding: 3px; color: var(--ink); background: transparent; border-radius: 999px; font-size: clamp(.69rem, 2.6vw, .81rem); }
+.badge-filters button[aria-pressed="true"] { background: #a74838; color: white; font-weight: 700; }
+.badge-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.badge-tile { padding: 8px; gap: 3px; background: #fff5f1ba; border-radius: 12px; border: 1px solid #edbdaf; }
+.badge-tile > strong { justify-self: center; padding: 2px 10px; border-radius: 999px; background: #f4d1c3; text-transform: uppercase; }
+.badge-tile .badge-art { width: min(100%,112px); height: 104px; justify-self: center; }
+.badge-tile .badge-lock { top: 50%; right: 50%; transform: translate(50%,-50%); background: #fff5f1; }
+.badge-state { font-weight: 650; }
+.badge-tile.earned .badge-state { color: #286137; }
+.badge-empty { text-align: center; padding: 10px; }

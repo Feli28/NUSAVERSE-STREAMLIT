@@ -15,9 +15,10 @@ import * as puzzle from "./screens/puzzle.js";
 import * as explore from "./screens/explore.js";
 import * as challenge from "./screens/challenge.js";
 import * as account from "./screens/account.js";
+import * as badges from "./screens/badges.js";
 
 const publicScreens = {signin, signup, verify, forgot, "new-password":newPassword};
-const privateScreens = {home, puzzle, explore, culture:explore.detail, challenge, account, detect};
+const privateScreens = {home, puzzle, explore, culture:explore.detail, badges, challenge, account, detect};
 let cleanup = () => {};
 let loadingProgress;
 
@@ -68,7 +69,7 @@ function render() {
   app.classList.toggle("dashboard-shell",privateRoute);
   const screenContent = screen.view?.(argument) ?? screen.html;
   const notice = '<div class="notice" role="status" aria-live="polite"></div>';
-  const activeTab = {culture:"explore", puzzle:"home"}[route] ?? route;
+  const activeTab = {culture:"explore", badges:"explore", puzzle:"home"}[route] ?? route;
   app.innerHTML = privateRoute
     ? `<div class="dash-content" tabindex="0" aria-label="Page content">${screenContent}</div>
       <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${nav(activeTab)}`

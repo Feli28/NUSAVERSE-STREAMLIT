@@ -10,7 +10,7 @@ export function view() {
   return `<div class="dashboard explore-page">${header()}<p class="explore-tag">⌖ Nusa Explore</p>
     <h1>Discover Indonesian Cultures</h1><p>Learn about the diverse cultures, traditions, and heritage across Indonesia!</p>
     <div class="culture-list" aria-label="Cultures" tabindex="0">${cultures.map(item => cultureLink(item)).join("")}</div>
-    <section class="dash-card badge-card"><h2>Cultural Badges</h2>${badgeCollection(badges)}</section></div>`;
+    <section class="dash-card badge-card"><h2><a class="badge-collection-link" href="#badges" aria-label="View all cultural badges">Cultural Badges <span class="home-chevron" aria-hidden="true"></span></a></h2>${badgeCollection(badges)}</section></div>`;
 }
 
 const galleryTopics = [
@@ -84,7 +84,7 @@ export const detail = {
           saveProgress(progress => {
             if (!progress.badges.includes(culture.id)) progress.badges.push(culture.id);
           });
-          area.innerHTML = '<p role="status">🏆 Badge unlocked!</p><a href="#explore">View Badge Collection →</a>';
+          area.innerHTML = '<p role="status">🏆 Badge unlocked!</p><a href="#badges">View Badge Collection →</a>';
         } else {
           feedback.textContent = `${correct} / ${questions.length} correct. Try again!`;
         }
