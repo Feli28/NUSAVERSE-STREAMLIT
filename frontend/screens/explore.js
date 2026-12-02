@@ -3,7 +3,6 @@ import {cultures, traditionalMusic} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
 import {badgeCollection, cultureArt, cultureLink, header} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
-import {miniQuiz} from "../quiz.js";
 
 export function view() {
   const {badges} = getProgress();
@@ -48,9 +47,11 @@ export const detail = {
           <div class="gallery-description"><h2>${name}</h2><p>${text}</p></div>
         </details>`;
       }).join("")}</div>
+      <section class="dash-card"><h2><a class="badge-collection-link" href="#facts/${culture.id}">💡 Fun Facts <span class="home-chevron" aria-hidden="true"></span></a></h2>
+        <p>Discover more about ${culture.name} culture.</p></section>
       <details class="dash-card topic architecture-topic" data-topic="${building}"><summary>Traditional Architecture</summary><p><strong>${building}</strong></p><p>${description}</p></details>
       <section class="dash-card"><h2>Mini Quiz</h2><p>Answer all four questions to earn a culture badge.</p>
-        <button class="dash-button" id="start-mini" type="button">Start Mini Quiz</button><div id="mini-area"></div></section></div>`;
+        <a class="dash-button" href="#mini-quiz/${culture.id}">Start Mini Quiz →</a></section></div>`;
   },
   mount(_go, culture) {
     const previous = getProgress().lastExplore;
@@ -65,30 +66,5 @@ export const detail = {
         });
       });
     }
-    const questions = miniQuiz(culture);
-    const area = app.querySelector("#mini-area");
-    const start = app.querySelector("#start-mini");
-    start.onclick = () => {
-      start.hidden = true;
-      area.innerHTML = `<form>${questions.map((question,index) =>
-        `<fieldset><legend>${index+1}. ${question.prompt}</legend>${question.options.map((option,choice) =>
-          `<label class="quiz-radio"><input type="radio" name="q${index}" value="${choice}" required>${option}</label>`,
-        ).join("")}</fieldset>`,
-      ).join("")}<button class="dash-button" type="submit">Check Answers</button><p role="status"></p></form>`;
-      area.querySelector("form").onsubmit = event => {
-        event.preventDefault();
-        const answers = new FormData(event.currentTarget);
-        const correct = questions.filter((question,index) => question.options[Number(answers.get("q"+index))] === question.answer).length;
-        const feedback = area.querySelector("[role=status]");
-        if (correct === questions.length) {
-          saveProgress(progress => {
-            if (!progress.badges.includes(culture.id)) progress.badges.push(culture.id);
-          });
-          area.innerHTML = '<p role="status">🏆 Badge unlocked!</p><a href="#badges">View Badge Collection →</a>';
-        } else {
-          feedback.textContent = `${correct} / ${questions.length} correct. Try again!`;
-        }
-      };
-    };
   },
 };

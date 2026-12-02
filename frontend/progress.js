@@ -169,6 +169,11 @@ export function getProgress() {
   return merge(state.snapshot, state.pending);
 }
 
+export function recentPointAwards() {
+  const items = read(storagePrefix + "awards:" + session.user.id);
+  return Array.isArray(items) ? items : [];
+}
+
 export function saveProgress(change) {
   const userId = session.user.id;
   const state = stateFor(userId);
@@ -182,6 +187,15 @@ export function saveProgress(change) {
   delta.badges = updated.badges.filter(id => !previous.badges.includes(id));
   for (const field of fields) {
     if (JSON.stringify(updated[field]) !== JSON.stringify(previous[field])) delta[field] = updated[field];
+  }
+  const awards = modes.flatMap(mode => [...new Set(delta.answered[mode])].map(id => ({mode,id})));
+  if (awards.length) {
+    try {
+      localStorage.setItem(storagePrefix + "awards:" + userId,
+        JSON.stringify([...awards.reverse(), ...recentPointAwards()].slice(0, 56)));
+    } catch (error) {
+      console.warn("Could not save recent point awards.", error);
+    }
   }
   state.pending = merge(state.pending, delta);
   persist(userId, state);

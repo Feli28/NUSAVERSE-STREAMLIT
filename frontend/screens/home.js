@@ -17,7 +17,9 @@ export function view() {
   const topicIndex = lastExplore?.entries.findIndex(([name]) => name === progress.lastExplore.topic) ?? -1;
   const exploreTopics = ["Traditional Dance", "Traditional Attire", "Traditional Architecture", "Traditional Food"];
   const music = lastExplore ? traditionalMusic[lastExplore.id] : null;
-  const lastTopic = exploreTopics[topicIndex] ?? (music && progress.lastExplore.topic === music[0] ? "Traditional Music" : "");
+  const savedTopic = progress.lastExplore?.topic;
+  const lastTopic = exploreTopics[topicIndex] ?? (savedTopic === "Fun Facts" ? savedTopic
+    : music && savedTopic === music[0] ? "Traditional Music" : "");
   const last = progress.lastChallenge;
   const mode = last && Object.hasOwn(modes, last.mode) ? modes[last.mode] : null;
   const answered = mode ? progress.answered[last.mode] : [];
@@ -41,12 +43,12 @@ export function view() {
       <div class="points-layout"><div class="points-ring" style="--progress:${points / maxPoints * 100}%">
         <div>⭐<br><strong>${points} / ${maxPoints}</strong><br>Points</div></div>
         <div><p class="target"><strong>Next Target</strong><br>${target(points)}</p>
-          <a href="#puzzle">View Detail →</a></div></div>
+          <a href="#achievements">View Detail →</a></div></div>
     </section>
     <section class="dash-card home-activity">
       <div><h2>💡 Last Explore</h2>
         ${lastExplore ? `<p class="dash-small">Explore Nusa</p>
-          <a class="home-chevron-link" href="#culture/${lastExplore.id}">
+          <a class="home-chevron-link" href="#${savedTopic === "Fun Facts" ? "facts" : "culture"}/${lastExplore.id}">
             <strong>${lastExplore.name}${lastTopic ? ` – ${lastTopic}` : ""}</strong>
             <span class="home-chevron" aria-hidden="true"></span>
           </a>

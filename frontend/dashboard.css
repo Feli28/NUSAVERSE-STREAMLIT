@@ -352,3 +352,28 @@
 .badge-state { font-weight: 650; }
 .badge-tile.earned .badge-state { color: #286137; }
 .badge-empty { text-align: center; padding: 10px; }
+
+.facts-page, .mini-quiz-page, .achievements-page { background: linear-gradient(#fff2e9, #fbded3); }
+.featured-fact { padding: 12px; }
+.featured-fact .culture-art { aspect-ratio: 2.5; margin-bottom: 12px; }
+.featured-fact p { margin-bottom: 2px; }
+.fact-list { margin-bottom: 14px; }
+.fact-link { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+.fact-link > span:first-child { min-width: 0; }
+.fact-link small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-quiz-page h1, .mini-quiz-page > p { text-align: center; }
+.mini-quiz-page .points-pill { margin-left: auto; }
+.mini-question .quiz-prompt { line-height: 1.45; min-height: 48px; }
+.mini-question .quiz-options { gap: 10px; }
+.mini-question .quiz-feedback { margin-top: 15px; }
+.mini-result { text-align: center; }
+.mini-result .badge-art { max-width: 120px; margin: 8px auto; }
+.mini-result .dash-button { margin: auto; }
+.achievement-overview { grid-template-columns: minmax(90px,.85fr) minmax(0,1.15fr); margin-block: 12px; }
+.achievement-overview .target { margin: 4px 0; }
+.achievement-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.achievement-links a { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: .85rem; }
+.points-history ul { list-style: none; margin: 5px 0 0; padding: 0; }
+.points-history li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--border); font-size: .86rem; }
+.points-history small { display: block; }
+.points-history p { margin: 7px 0 0; }

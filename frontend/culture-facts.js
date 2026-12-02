@@ -1,0 +1,51 @@
+export const cultureFacts = {
+  javanese:[
+    ["Javanese Calendar", "The Javanese calendar combines the Saka calendar with traditional local timekeeping."],
+    ["Weton", "Weton is a traditional Javanese system used to calculate and interpret a person's birth day."],
+    ["Javanese Script", "Java has its own traditional writing system called Aksara Jawa."],
+    ["Language Levels", "Javanese has different speech levels, including Ngoko, Krama Madya, and Krama Inggil."],
+    ["Many Dialects", "Javanese has several dialects, including Banyumasan (Ngapak), spoken in areas such as Cilacap, Banyumas, Banjarnegara, and Purbalingga."],
+  ],
+  kalimantan:[
+    ["Long Ears", "The Dayak Telingaan Aruu tradition is associated with beauty and cultural identity."],
+    ["Dayak Communities", "Dayak is a broad term for many Indigenous communities in Borneo. One traditional classification names Punan, Klemantan, Apokayan, Iban, Murut, and Ot Danum groups."],
+    ["Traditional Clothing", "King Baba and King Bibinge are traditional garments associated with Dayak communities in West Kalimantan."],
+    ["Traditional Tattoos", "In some Dayak communities, traditional tattoos carry cultural meanings, and customs can guide their designs and placement."],
+  ],
+  chinese:[
+    ["Angpao Tradition", "Traditionally, angpao is given by married people or parents to unmarried family members."],
+    ["Qingming Festival", "During Qingming (Ceng Beng), Chinese Indonesians visit and clean their ancestors' graves while offering prayers and food."],
+    ["Chinese Groups in Indonesia", "Major Chinese Indonesian groups include Hokkien, Hakka, Cantonese, Teochew, and Hainanese."],
+    ["Kung Fu", "Chinese martial arts, or Kung Fu, have become popular in Indonesia as both a sport and cultural tradition."],
+  ],
+  ambon:[
+    ["Ora Beach", "Maluku is home to the beautiful Ora Beach, known for its clear water and white sand."],
+    ["Unique Directions", "Some Ambonese traditionally use kadara (toward the mountains) and kalao (toward the sea) as directional references."],
+    ["Poco-Poco", "The popular Poco-Poco dance originated in Maluku and uses lyrics in the Ambonese Malay language."],
+    ["Sites in and around Ambon", "Historic sites and museums in and around Ambon include Fort Victoria, Fort Amsterdam, and the Siwalima Museum."],
+    ["Ukulele", "The ukulele became part of Ambon’s musical culture and is played alongside local songs."],
+  ],
+  batak:[
+    ["Traditional Navigation", "Batak communities traditionally used stars, including Bintang Si Toluk, to help navigate."],
+    ["Mangokal Holi", "This is an important Batak ceremony honoring ancestors by moving their remains to a more respected resting place."],
+    ["Strong Kinship", "Batak culture places great importance on genealogy and family relationships."],
+    ["Namora", "A traditional ideal of character associated with courage, wisdom, diplomacy, and dignity."],
+    ["Education", "The saying “Anakkon hi do hamoraon di au” means that children are considered a family's greatest wealth."],
+  ],
+  toraja:[
+    ["Five Burial Traditions", "Toraja burial practices include patane, caves, stone graves, earth graves, and tree graves."],
+    ["Rambu Tuka", "A traditional celebration of gratitude, including ceremonies related to a newly built or renovated Tongkonan."],
+    ["Rambu Solo’", "A traditional Toraja funeral ceremony honoring the deceased."],
+    ["Toraja Coffee", "Toraja is famous for its distinctive and highly valued coffee."],
+    ["Land Above the Clouds", "Toraja is often described as a “land above the clouds” because of its mountainous landscape."],
+  ],
+  papuan:[
+    ["Dani Tribe", "The Dani people live in the Baliem Valley and are well known for their traditional Honai houses."],
+    ["Arfak Tribe", "The Arfak people are known for their wood carving and traditional hunting skills."],
+    ["Korowai Tree Houses", "The Korowai are famous for traditional houses built high in trees, providing protection from floods and wild animals."],
+    ["Rich Biodiversity", "Papua's rainforests are home to unique wildlife such as birds-of-paradise, tree kangaroos, and many rare species."],
+    ["Baliem Valley", "The valley is home to the Dani people and hosts the annual Baliem Valley Festival, celebrating Papuan culture."],
+    ["Puncak Jaya", "Puncak Jaya is Indonesia’s highest mountain. Under the convention that includes New Guinea in Oceania, it is also Oceania’s highest peak."],
+    ["Raja Ampat", "Raja Ampat is internationally famous for its spectacular marine biodiversity and coral reefs."],
+  ],
+};
