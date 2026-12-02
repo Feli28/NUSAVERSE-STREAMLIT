@@ -79,6 +79,12 @@ function render() {
     : route === "challenge" ? {mode:parameter, round:round === "lanjut" ? round : Number(round)}
     : parameter;
   app.classList.toggle("dashboard-shell",privateRoute);
+  const previousContent = app.querySelector(".dash-content");
+  const galleryKey = route === "culture" || route === "facts" ? culture.id : "";
+  const sameGallery = galleryKey && previousContent?.dataset.gallery === galleryKey;
+  const scrollTop = sameGallery ? previousContent.scrollTop : 0;
+  const returningFromFacts = sameGallery && route === "culture" && previousContent.querySelector(".fact-book");
+  if (route === "facts") argument.fromGallery = Boolean(sameGallery && !previousContent.querySelector(".fact-book"));
   const screenContent = screen.view?.(argument) ?? screen.html;
   const notice = '<div class="notice" role="status" aria-live="polite"></div>';
   const activeTab = {culture:"explore", facts:"explore", "mini-quiz":"explore", badges:"explore", puzzle:"home", achievements:"home"}[route] ?? route;
@@ -86,6 +92,12 @@ function render() {
     ? `<div class="dash-content" tabindex="0" aria-label="Page content">${screenContent}</div>
       <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${nav(activeTab)}`
     : screenContent + notice;
+  const content = app.querySelector(".dash-content");
+  if (galleryKey) {
+    content.dataset.gallery = galleryKey;
+    content.scrollTop = scrollTop;
+    if (returningFromFacts) content.querySelector('a[href^="#facts/"]').focus({preventScroll:true});
+  }
   showProgressStatus();
   if (configError && screen !== welcome) notify(configError,true);
   if (route === "signin" || route === "home") {
