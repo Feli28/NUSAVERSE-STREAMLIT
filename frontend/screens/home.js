@@ -5,6 +5,7 @@ import {config} from "../config.js";
 import {app, notify} from "../ui.js";
 import {auth, getProfile} from "../session.js";
 import {cultures, traditionalMusic} from "../cultures.js";
+import {galleryTopics} from "../explore-content.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {cultureLink, header, puzzleGrid, target} from "../dashboard-ui.js";
 
@@ -20,6 +21,9 @@ export function view() {
   const savedTopic = progress.lastExplore?.topic;
   const lastTopic = exploreTopics[topicIndex] ?? (savedTopic === "Fun Facts" ? savedTopic
     : music && savedTopic === music[0] ? "Traditional Music" : "");
+  const topic = galleryTopics.find(item => item.label === savedTopic || item.label === lastTopic);
+  const lastExploreRoute = topic ? `culture-topic/${lastExplore.id}/${topic.id}`
+    : `${savedTopic === "Fun Facts" ? "facts" : "culture"}/${lastExplore?.id}`;
   const last = progress.lastChallenge;
   const mode = last && Object.hasOwn(modes, last.mode) ? modes[last.mode] : null;
   const answered = mode ? progress.answered[last.mode] : [];
@@ -48,8 +52,8 @@ export function view() {
     <section class="dash-card home-activity">
       <div><h2>💡 Last Explore</h2>
         ${lastExplore ? `<p class="dash-small">Explore Nusa</p>
-          <a class="home-chevron-link" href="#${savedTopic === "Fun Facts" ? "facts" : "culture"}/${lastExplore.id}">
-            <strong>${lastExplore.name}${lastTopic ? ` – ${lastTopic}` : ""}</strong>
+          <a class="home-chevron-link" href="#${lastExploreRoute}">
+            <strong>${lastExplore.name}${topic || lastTopic ? ` – ${topic?.label ?? lastTopic}` : ""}</strong>
             <span class="home-chevron" aria-hidden="true"></span>
           </a>
           ${progress.badges.includes(lastExplore.id) ? '<p class="dash-small">Mini quiz completed!</p>' : ""}`

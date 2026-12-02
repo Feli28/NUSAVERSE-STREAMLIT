@@ -20,9 +20,11 @@ import * as achievements from "./screens/achievements.js";
 import * as funFacts from "./screens/fun-facts.js";
 import * as miniQuiz from "./screens/mini-quiz.js";
 import {cultureFacts} from "./culture-facts.js";
+import {galleryTopics} from "./explore-content.js";
+import * as cultureTopic from "./screens/culture-topic.js";
 
 const publicScreens = {signin, signup, verify, forgot, "new-password":newPassword};
-const privateScreens = {home, puzzle, achievements, explore, culture:explore.detail, facts:funFacts, "mini-quiz":miniQuiz, badges, challenge, account, detect};
+const privateScreens = {home, puzzle, achievements, explore, culture:explore.detail, "culture-topic":cultureTopic, facts:funFacts, "mini-quiz":miniQuiz, badges, challenge, account, detect};
 let cleanup = () => {};
 let loadingProgress;
 
@@ -63,9 +65,11 @@ function render() {
     }
   }
 
-  const cultureRoute = ["culture", "facts", "mini-quiz"].includes(route);
+  const cultureRoute = ["culture", "culture-topic", "facts", "mini-quiz"].includes(route);
   const culture = cultureRoute && cultures.find(item => item.id === parameter);
   if (cultureRoute && !culture) return go("explore");
+  const topic = route === "culture-topic" && galleryTopics.find(item => item.id === round);
+  if (route === "culture-topic" && (!topic || extra.length)) return go(`culture/${culture.id}`);
   const factIndex = round === undefined ? 0 : Number(round);
   if (route === "facts" && (extra.length || (round !== undefined && !/^\d+$/.test(round)) ||
       factIndex >= cultureFacts[culture.id].length)) return go(`facts/${culture.id}`);
@@ -75,6 +79,7 @@ function render() {
       (round !== undefined && (!parameter || round !== "lanjut" && !/^[1-8]$/.test(round))))) return go("challenge");
   const screen = privateRoute ? privateScreens[route] : Object.hasOwn(publicScreens,route) ? publicScreens[route] : welcome;
   const argument = route === "facts" ? {culture, index:factIndex}
+    : route === "culture-topic" ? {culture, topic}
     : cultureRoute ? culture
     : route === "challenge" ? {mode:parameter, round:round === "lanjut" ? round : Number(round)}
     : parameter;
@@ -87,7 +92,7 @@ function render() {
   if (route === "facts") argument.fromGallery = Boolean(sameGallery && !previousContent.querySelector(".fact-book"));
   const screenContent = screen.view?.(argument) ?? screen.html;
   const notice = '<div class="notice" role="status" aria-live="polite"></div>';
-  const activeTab = {culture:"explore", facts:"explore", "mini-quiz":"explore", badges:"explore", puzzle:"home", achievements:"home"}[route] ?? route;
+  const activeTab = {culture:"explore", "culture-topic":"explore", facts:"explore", "mini-quiz":"explore", badges:"explore", puzzle:"home", achievements:"home"}[route] ?? route;
   app.innerHTML = privateRoute
     ? `<div class="dash-content" tabindex="0" aria-label="Page content">${screenContent}</div>
       <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${nav(activeTab)}`

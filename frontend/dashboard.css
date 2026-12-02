@@ -325,12 +325,8 @@
 .gallery-banner > span { position: absolute; bottom: 0; left: 0; padding: 3px 8px; background: #ffefe3; border-radius: 0 8px 0 0; font-size: .79rem; font-weight: 650; }
 .gallery-topics { display: grid; gap: 12px; margin: 12px 0; }
 .gallery-topic { border: 1px solid #e6a28f; border-radius: 12px; background: #fff3e9a0; }
-.gallery-topic summary { display: grid; grid-template-columns: 44% minmax(0, 1fr) 26px; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; list-style: none; cursor: pointer; }
-.gallery-topic summary::-webkit-details-marker { display: none; }
-.gallery-topic summary img, .gallery-placeholder { width: 100%; aspect-ratio: 1.44; border-radius: 8px; object-fit: cover; }
+.gallery-placeholder { width: 100%; aspect-ratio: 1.44; border-radius: 8px; object-fit: cover; }
 .gallery-placeholder { display: grid; place-items: center; background: #f6dbc9; font-size: 1.6rem; }
-.gallery-topic[open] .gallery-arrow { transform: rotate(90deg); }
-.gallery-description { padding: 8px 12px 4px; }
 
 .badge-collection-link { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
 .badge-page { background: linear-gradient(#fff2e8, #fbded3); }
@@ -461,3 +457,27 @@
 @media (prefers-reduced-motion: reduce) {
   .fact-book[open] { animation: none; }
 }
+
+.gallery-topics > a.gallery-topic {
+  display: grid;
+  grid-template-columns: 44% minmax(0,1fr) 26px;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 10px 4px 4px;
+}
+.gallery-topic > img { width: 100%; aspect-ratio: 1.44; border-radius: 8px; object-fit: cover; }
+
+.topic-page { padding: 12px 15px 16px; background: linear-gradient(#fff1e9, #f8dacf 65%, #fff3e8); }
+.topic-page .explore-tag { margin: 0; }
+.topic-page h1 { margin: 8px 0 7px; font-size: clamp(1.4rem, 6vw, 1.8rem); }
+.topic-page .topic-intro { font-size: .92rem; }
+.topic-hero { display: block; width: 100%; aspect-ratio: 2.3; object-fit: cover; border-radius: 13px; margin: 12px 0; }
+.topic-entries { display: grid; gap: 9px; }
+.topic-entry { margin: 0; padding: 12px; background: #fff9f3d9; }
+.topic-entry h2 { display: inline-block; padding: 4px 9px; margin-bottom: 7px; border-radius: 10px; background: #f5d6c8; }
+.topic-entry p { margin: 0; font-size: .91rem; line-height: 1.56; }
+.topic-motion { margin: 10px 0 0; display: grid; justify-items: center; gap: 4px; overflow: hidden; border-radius: 10px; background: #f3e1ce; }
+.topic-motion img { display: block; width: 100%; max-height: 210px; aspect-ratio: 2; object-fit: contain; }
+.topic-motion button { min-height: 34px; padding: 3px 12px; background: transparent; color: #75382d; font-size: .78rem; font-weight: 700; }
+.topic-page[data-topic-kind="dance"] .topic-motion { --topic-motion: translateX(5px) rotate(-3deg) scale(1.04); }
+.topic-page[data-topic-kind="attire"] .topic-motion { --topic-motion: translateY(-3px) scale(1.05); }
