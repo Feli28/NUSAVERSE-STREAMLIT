@@ -51,9 +51,12 @@ export function cultureLink(culture, compact = false) {
 }
 
 export function badgeArt(culture, earned) {
-  const source = imageAsset(`assets/badges/${culture.id}.webp`);
-  const source = imageAsset(`assets/badges/${culture.id}.${extension}`);
-  const fallback = culture.id === "toraja" && !source.startsWith("data:");
+  const toraja = culture.id === "toraja";
+  const torajaPng = toraja ? imageAsset("assets/badges/toraja.png") : "";
+  const source = torajaPng.startsWith("data:")
+    ? torajaPng
+    : imageAsset(`assets/badges/${culture.id}.webp`);
+  const fallback = toraja && !source.startsWith("data:");
   return `<div class="badge-art" aria-hidden="true">
     <img src="${fallback ? imageAsset("assets/puzzle/15.webp") : source}" alt="" loading="lazy">
     ${fallback ? '<span class="badge-name">Toraja</span>' : ""}
