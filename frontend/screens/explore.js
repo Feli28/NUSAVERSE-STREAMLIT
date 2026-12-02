@@ -1,8 +1,7 @@
-import {imageAsset} from "../image-assets.js";
 import {app} from "../ui.js";
 import {cultures, topics} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
-import {cultureArt, cultureLink, header, nav} from "../dashboard-ui.js";
+import {badgeCollection, cultureArt, cultureLink, header, nav} from "../dashboard-ui.js";
 import {miniQuiz} from "../quiz.js";
 
 export function view() {
@@ -10,15 +9,7 @@ export function view() {
   return `<div class="dashboard explore-page">${header()}<p class="explore-tag">⌖ Nusa Explore</p>
     <h1>Discover Indonesian Cultures</h1><p>Learn about the diverse cultures, traditions, and heritage across Indonesia!</p>
     <div class="culture-list" aria-label="Daftar budaya" tabindex="0">${cultures.map(item => cultureLink(item)).join("")}</div>
-    <section class="dash-card badge-card"><h2>Cultural Badges</h2><div class="dash-carousel badges" aria-label="Koleksi badge" tabindex="0">${cultures.map(culture => {
-      const earned = badges.includes(culture.id);
-      return `<a class="badge ${earned ? "earned" : ""}" href="#culture/${culture.id}" aria-label="${culture.name}, ${earned ? "badge diperoleh" : "badge terkunci"}"><div class="badge-art" aria-hidden="true">
-        ${culture.id === "toraja"
-          ? `<img src="${imageAsset("assets/puzzle/15.webp")}" alt="" loading="lazy"><span class="badge-name">Toraja</span>`
-          : `<img src="${imageAsset(`assets/badges/${culture.id}.webp`)}" alt="" loading="lazy">`}
-        ${earned ? "" : '<span class="badge-lock">🔒</span>'}
-      </div></a>`;
-    }).join("")}</div></section>${nav("explore")}</div>`;
+    <section class="dash-card badge-card"><h2>Cultural Badges</h2>${badgeCollection(badges)}</section>${nav("explore")}</div>`;
 }
 
 export const detail = {

@@ -1,3 +1,5 @@
+import {quizzes} from "../challenge-questions.js";
+import {modes} from "./challenge.js";
 import {config} from "../config.js";
 import {app, notify} from "../ui.js";
 import {auth, getProfile} from "../session.js";
@@ -10,10 +12,11 @@ export function view() {
   const points = score(progress);
   const lastExplore = cultures.find(item => item.id === progress.lastExplore?.id);
   const last = progress.lastChallenge;
-  const mode = last?.mode === "picture" ? "Guess the Picture" : "Quick Quiz";
-  const next = last?.finished ? "Semua soal selesai" : last?.mode === "quick"
-    ? `Ronde ${Math.floor(last.index / 5) + 1} · Soal ${last.index % 5 + 1}`
-    : `Soal ${(last?.index ?? 0) + 1}`;
+  const mode = last && Object.hasOwn(modes, last.mode) ? modes[last.mode] : null;
+  const answered = mode ? progress.answered[last.mode] : [];
+  const index = mode ? quizzes[last.mode].findIndex(question => !answered.includes(question.id)) : -1;
+  const round = index < 0 ? 0 : Math.floor(index / mode.size) + 1;
+  const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "8/8 round selesai";
   return `<div class="dashboard">
     <section class="home-hero">${header()}<button class="link hero-logout" type="button">Log Out</button>
       <strong id="home-greeting">Hi!</strong><p>Ready to explore Indonesia?</p>
@@ -38,8 +41,8 @@ export function view() {
         ${lastExplore ? `<a href="#culture/${lastExplore.id}"><strong>${lastExplore.name}</strong> →</a><p class="dash-small" id="last-topic"></p>`
           : '<p class="dash-small">Belum ada budaya yang dibuka.</p><a href="#explore">Mulai Explore →</a>'}</div>
       <div><h2>⚡ Continue Your Journey</h2>
-        ${last ? `<strong>${mode}</strong><p class="dash-small">${next}</p>` : '<p class="dash-small">Belum ada aktivitas Challenge.</p>'}
-        <a class="dash-button" href="#challenge${last && !last.finished ? "/" + last.mode : ""}">${last && !last.finished ? "Continue" : "Play Challenge"} →</a></div>
+        ${mode ? `<strong>${mode.label}</strong><p class="dash-small">${next}</p>` : '<p class="dash-small">Belum ada aktivitas Challenge.</p>'}
+        <a class="dash-button" href="#challenge${round ? `/${last.mode}/${round}` : ""}">${round ? "Lanjutkan" : "Play Challenge"} →</a></div>
     </section>
     <section class="dash-card"><h2><a href="#explore">Explore Nusa →</a></h2>
       <div class="dash-carousel shortcuts" aria-label="Pintasan budaya" tabindex="0">${cultures.map(item => cultureLink(item, true)).join("")}</div>

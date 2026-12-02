@@ -4,7 +4,7 @@ export const maxPoints = 800;
 export const pieceCost = 50;
 const modes = ["quick", "picture"];
 const fields = ["lastExplore", "lastChallenge"];
-const reward = {quick:10, picture:25};
+export const reward = {quick:10, picture:25};
 const storagePrefix = "nusaverse-progress:";
 const accounts = new Map();
 let displayedUser;

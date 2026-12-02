@@ -7,6 +7,6 @@ export function view() {
     <h1>Your Culture Puzzle</h1>${pointsLabel(points)}</header>
     <section class="dash-card large-puzzle"><h2>Discover Indonesian Cultures</h2>
       <p>${unlocks(points)} / 16 Open Pieces</p>${puzzleGrid(points)}
-      <p class="target">🔒 ${target(points)}</p><a class="dash-button" href="#challenge">Play the Quiz to Earn Points →</a>
+      <p class="target">${unlocks(points) === 16 ? "✓" : "🔒"} ${target(points)}</p><a class="dash-button" href="#challenge">Play the Quiz to Earn Points →</a>
     </section></div>`;
 }

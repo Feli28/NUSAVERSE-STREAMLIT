@@ -29,7 +29,7 @@ function go(route) {
 function render() {
   cleanup();
   cleanup = () => {};
-  const [route, parameter] = location.hash.slice(1).split("/");
+  const [route, parameter, round, ...extra] = location.hash.slice(1).split("/");
   if (checkingAuth) {
     app.textContent = "Memeriksa sesi…";
     return;
@@ -60,9 +60,11 @@ function render() {
 
   const culture = route === "culture" && cultures.find(item => item.id === parameter);
   if (route === "culture" && !culture) return go("explore");
-  if (route === "challenge" && parameter && !["quick","picture"].includes(parameter)) return go("challenge");
+  if (route === "challenge" && (extra.length ||
+      (parameter && !Object.hasOwn(challenge.modes, parameter)) ||
+      (round !== undefined && (!parameter || round !== "lanjut" && !/^[1-8]$/.test(round))))) return go("challenge");
   const screen = privateRoute ? privateScreens[route] : Object.hasOwn(publicScreens,route) ? publicScreens[route] : welcome;
-  const argument = route === "culture" ? culture : parameter;
+  const argument = route === "culture" ? culture : route === "challenge" ? {mode:parameter, round:round === "lanjut" ? round : Number(round)} : parameter;
   app.classList.toggle("dashboard-shell",privateRoute);
   app.innerHTML = (screen.view?.(argument) ?? screen.html) + (route === "detect" ? nav("detect") : "") +
     '<div class="notice" role="status" aria-live="polite"></div>' +
