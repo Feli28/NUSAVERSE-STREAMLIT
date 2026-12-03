@@ -474,27 +474,17 @@
 .topic-illustration { margin: 10px 0 0; display: grid; justify-items: center; gap: 4px; overflow: hidden; border-radius: 10px; background: #f3e1ce; }
 .topic-illustration img { display: block; width: 100%; max-height: 260px; aspect-ratio: 4 / 3; object-fit: contain; }
 
-.admin-page { padding: 14px; background: linear-gradient(#fff3e8, #f7dfd2); }
-.admin-cover {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 28px;
-  min-height: 148px;
-  margin-bottom: 12px;
+.admin-page {
   padding: 14px;
-  border: 1px solid #ebcbb6;
-  border-radius: 18px;
-  background: linear-gradient(90deg, #fff4e7 0%, #fff4e7eb 39%, #fff4e755 72%, #fff4e71a),
-              var(--admin-art) center 45% / cover no-repeat, #f3d5be;
+  background: #f8d8c8 var(--admin-art) center / cover;
+  border-radius: inherit;
 }
-.admin-cover .dash-brand {
-  padding: 3px 6px;
+.admin-page > .dash-brand {
+  width: fit-content;
+  padding: 0 5px;
   border-radius: 8px;
-  background: #fff5e9df;
+  background: #fff5e9bf;
 }
-.admin-cover h1 { margin: 0; }
 .admin-tabs { grid-template-columns: 1fr 1fr; }
 .admin-tabs a { display: grid; place-items: center; min-height: 36px; border-radius: 999px; font-size: .88rem; }
 .admin-tabs a[aria-current] { color: white; background: var(--accent); font-weight: 700; }
