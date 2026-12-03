@@ -2,9 +2,23 @@ import {cultures} from "./cultures.js";
 import {imageAsset} from "./image-assets.js";
 import {pieceCost, unlocks} from "./progress.js";
 
+const controllerIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 6.5h8c2.3 0 3.7 1.8 4.3 4l1.1 4.2c.8 3.1-1.8 4.7-3.8 2.7l-2.2-2.2H8.6l-2.2 2.2c-2 2-4.6.4-3.8-2.7l1.1-4.2c.6-2.2 2-4 4.3-4Z"/>
+  <path d="M7.5 9.5v4m-2-2h4"/>
+  <circle cx="16" cy="10.3" r=".9" fill="currentColor" stroke="none"/>
+  <circle cx="18" cy="12.3" r=".9" fill="currentColor" stroke="none"/>
+</svg>`;
+
+const profileIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="7.5" r="3.3"/>
+  <path d="M5 20v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V20"/>
+</svg>`;
+
 export const tabs = [
   ["home","⌂","Home"], ["explore","⌕","Explore"], ["detect","◎","Detect"],
-  ["challenge","♧","Challenge"], ["account","♙","Profile"],
+  ["challenge",controllerIcon,"Challenge"], ["account",profileIcon,"Profile"],
 ];
 
 export function nav(active) {
