@@ -1,5 +1,5 @@
 import {app, notify} from "../ui.js";
-import {auth, getProfile, session} from "../session.js";
+import {auth, client, getProfile, session} from "../session.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {header, badgeCollection, puzzleGrid, target} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
@@ -10,10 +10,14 @@ export function view() {
   const pieces = unlocks(points);
   return `<div class="dashboard profile-page" style="--profile-art:url('${imageAsset("assets/profile-background.webp")}')">
     <div class="profile-cover">
-      ${header()}
+      <div class="profile-top">${header()}<button type="button" class="link" id="account-signout">Log Out</button></div>
       <section class="profile-identity">
-        <h1>Profile</h1><div class="profile-avatar" aria-hidden="true"></div>
+        <h1>Profile</h1>
+        <div class="profile-avatar"><span aria-hidden="true"></span><img alt="Profile photo" hidden></div>
         <h2 id="account-name"></h2><p id="account-email"></p>
+        <button class="dash-button profile-photo-button" id="edit-profile-photo" type="button">Edit Photo</button>
+        <input id="profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <p class="profile-photo-status" role="status"></p>
       </section>
       <section class="dash-card profile-summary"><h2>Your Stats</h2>
         <dl class="profile-stats">
@@ -24,7 +28,6 @@ export function view() {
         <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress>
       </section>
       ${getProfile()?.role === "admin" ? '<a class="dash-button admin-profile-link" href="#admin">Admin Dashboard →</a>' : ""}
-      <button type="button" class="dash-button" id="account-signout">Log Out</button>
     </div>
     <section class="dash-card"><h2>Badge Collection</h2>${badgeCollection(progress.badges)}</section>
     <section class="dash-card"><h2>Culture Puzzle</h2>${puzzleGrid(points)}
@@ -32,14 +35,87 @@ export function view() {
     </div>`;
 }
 
+const photoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+async function makeAvatar(file) {
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const {naturalWidth:width, naturalHeight:height} = image;
+    const size = Math.min(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 384;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff4ea";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, (width-size)/2, (height-size)/2, size, size, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not prepare the photo.")), "image/jpeg", .87);
+    });
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+}
+
 export function mount(go) {
   const username = getProfile()?.username || "Explorer";
+  const path = `${session.user.id}/avatar.jpg`;
+  const bucket = client.storage.from("nusaverse-avatars");
+  const image = app.querySelector(".profile-avatar img");
+  const initial = app.querySelector(".profile-avatar span");
+  const input = app.querySelector("#profile-photo-file");
+  const edit = app.querySelector("#edit-profile-photo");
+  const status = app.querySelector(".profile-photo-status");
+  let displayUrl;
+  let saved = false;
+
+  function showPhoto(blob) {
+    if (!image.isConnected) return;
+    if (displayUrl) URL.revokeObjectURL(displayUrl);
+    displayUrl = image.src = URL.createObjectURL(blob);
+    image.hidden = false;
+    initial.hidden = true;
+  }
+
   app.querySelector("#account-name").textContent = username;
   app.querySelector("#account-email").textContent = session?.user.email ?? "";
-  app.querySelector(".profile-avatar").textContent = username[0].toUpperCase();
+  initial.textContent = username[0].toUpperCase();
+  void bucket.download(path).then(({data,error}) => {
+    if (!saved && !error && data) showPhoto(data);
+  }).catch(() => {});
+
+  edit.onclick = () => input.click();
+  input.onchange = async () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file || edit.disabled) return;
+    if (!photoTypes.has(file.type) || file.size > 5 * 1024 * 1024) {
+      status.textContent = "Choose a JPG, PNG, or WebP photo up to 5 MB.";
+      return;
+    }
+    edit.disabled = true;
+    status.textContent = "Saving photo…";
+    try {
+      const avatar = await makeAvatar(file);
+      if (!image.isConnected) return;
+      const {error} = await bucket.upload(path, avatar, {upsert:true, contentType:"image/jpeg", cacheControl:"0"});
+      if (error) throw error;
+      saved = true;
+      showPhoto(avatar);
+      status.textContent = "Profile photo updated.";
+    } catch {
+      status.textContent = "Could not save the photo. Try another file or try again later.";
+    } finally {
+      edit.disabled = false;
+    }
+  };
+
   app.querySelector("#account-signout").onclick = async () => {
     const {error} = await auth.signOut();
     if (error) notify(error.message, true);
     else go("signin");
   };
+  return () => { if (displayUrl) URL.revokeObjectURL(displayUrl); };
 }

@@ -16,7 +16,7 @@ export function view() {
   const points = score(progress);
   const lastExplore = cultures.find(item => item.id === progress.lastExplore?.id);
   const topicIndex = lastExplore?.entries.findIndex(([name]) => name === progress.lastExplore.topic) ?? -1;
-  const exploreTopics = ["Traditional Dance", "Traditional Attire", "Traditional Architecture", "Traditional Food"];
+  const exploreTopics = ["Traditional Dance", "Traditional Attire", "", "Traditional Food"];
   const music = lastExplore ? traditionalMusic[lastExplore.id] : null;
   const savedTopic = progress.lastExplore?.topic;
   const lastTopic = exploreTopics[topicIndex] ?? (savedTopic === "Fun Facts" ? savedTopic
@@ -29,7 +29,7 @@ export function view() {
   const answered = mode ? progress.answered[last.mode] : [];
   const index = mode ? quizzes[last.mode].findIndex(question => !answered.includes(question.id)) : -1;
   const round = index < 0 ? 0 : Math.floor(index / mode.size) + 1;
-  const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "All 8 rounds completed";
+  const next = round ? `Round ${round}/8 · ${mode.unit} ${index % mode.size + 1}/${mode.size}` : "All rounds completed";
   return `<div class="dashboard home-page">
     <section class="home-hero">${header()}<button class="link hero-logout" type="button">Log Out</button>
       <strong id="home-greeting">Hi!</strong><p>Ready to explore Indonesia?</p>
@@ -51,20 +51,19 @@ export function view() {
     </section>
     <section class="dash-card home-activity">
       <div><h2>💡 Last Explore</h2>
-        ${lastExplore ? `<p class="dash-small">Explore Nusa</p>
-          <a class="home-chevron-link" href="#${lastExploreRoute}">
-            <strong>${lastExplore.name}${topic || lastTopic ? ` – ${topic?.label ?? lastTopic}` : ""}</strong>
-            <span class="home-chevron" aria-hidden="true"></span>
-          </a>
-          ${progress.badges.includes(lastExplore.id) ? '<p class="dash-small">Mini quiz completed!</p>' : ""}`
-          : '<p class="dash-small">No cultures explored yet.</p><a class="home-chevron-link" href="#explore">Start Exploring <span class="home-chevron" aria-hidden="true"></span></a>'}</div>
-      <div><h2>⚡ Continue Your Journey!</h2>
-        <div class="home-challenge">
-          ${last?.mode === "picture" ? `<img src="${imageAsset(quizzes.picture[0].visual)}" alt="">` : '<span aria-hidden="true">📋</span>'}
-          <div>${mode ? `<p class="dash-small">Challenge</p><strong>${mode.label}</strong><p class="dash-small">${next}</p>` : '<strong>Challenge</strong><p class="dash-small">Play a quiz to earn points.</p>'}
-            <a class="dash-button" href="#challenge${round ? `/${last.mode}/${round}` : ""}">${round ? "Continue" : "Play"} →</a>
-          </div>
-        </div>
+        ${lastExplore ? `<a class="home-activity-row" href="#${lastExploreRoute}">
+          <img src="${imageAsset(`assets/cultures/${lastExplore.id}.webp`)}" alt="">
+          <span><strong>${lastExplore.name === "Chinese" ? "Chinese Indonesian" : lastExplore.name}</strong>
+            <small>${topic?.label || lastTopic || "Cultural Gallery"}</small></span>
+          <span class="home-chevron" aria-hidden="true"></span>
+        </a>${progress.badges.includes(lastExplore.id) ? '<p class="home-activity-note">✓ Badge earned</p>' : ""}`
+        : '<p class="home-activity-note">No cultures explored yet.</p><a class="home-chevron-link" href="#explore">Start Exploring <span class="home-chevron" aria-hidden="true"></span></a>'}</div>
+      <div><h2>⚡ Continue Your Journey</h2>
+        <a class="home-activity-row" href="#challenge${round ? `/${last.mode}/${round}` : ""}">
+          ${last?.mode === "picture" ? `<img src="${imageAsset(quizzes.picture[0].visual)}" alt="">` : '<span class="home-activity-icon" aria-hidden="true">📋</span>'}
+          <span><strong>${mode?.label ?? "Challenge"}</strong><small>${mode ? next : "Play a quiz to earn points"}</small></span>
+          <span class="home-chevron" aria-hidden="true"></span>
+        </a>
       </div>
     </section>
     <section class="dash-card"><h2><a class="home-chevron-link" href="#explore">Explore Nusa <span class="home-chevron" aria-hidden="true"></span></a></h2>

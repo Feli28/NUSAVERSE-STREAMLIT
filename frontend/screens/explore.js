@@ -1,4 +1,3 @@
-import {app} from "../ui.js";
 import {cultures} from "../cultures.js";
 import {getProgress, saveProgress} from "../progress.js";
 import {badgeCollection, cultureArt, cultureLink, header} from "../dashboard-ui.js";
@@ -22,15 +21,19 @@ function galleryImage(culture, topic) {
 export const detail = {
   view(culture) {
     const banner = galleryImage(culture, "banner");
-    const [building, description] = culture.entries[2];
+    const name = culture.id === "chinese" ? "Chinese Indonesian" : culture.name;
     return `<div class="dashboard gallery-page">
       <div class="gallery-header"><a href="#explore" aria-label="Back to Explore">‹</a>${header()}</div>
       <div class="gallery-banner">
         ${banner ? `<img src="${banner}" alt="">` : cultureArt(culture)}
-        <span>📍 ${culture.name} Culture</span>
+        <span>📍 ${name}</span>
       </div>
-      <h1>Cultural Gallery</h1>
-      <p>Explore the arts and traditions of the ${culture.name} community.</p>
+      <h1>Explore ${name} Culture</h1>
+      <p>Discover traditional dance, music, attire, and food.</p>
+      <div class="gallery-shortcuts">
+        <a class="dash-card" href="#facts/${culture.id}"><span aria-hidden="true">💡</span><strong>Fun Facts</strong><span class="home-chevron" aria-hidden="true"></span></a>
+        <a class="dash-card" href="#mini-quiz/${culture.id}"><span aria-hidden="true">🏅</span><strong>Mini Quiz</strong><span class="home-chevron" aria-hidden="true"></span></a>
+      </div>
       <div class="gallery-topics">${galleryTopics.map(({id,label,icon}) => {
         const art = galleryImage(culture, id);
         return `<a class="gallery-topic" href="#culture-topic/${culture.id}/${id}">
@@ -38,24 +41,12 @@ export const detail = {
           <strong>${label}</strong><span class="gallery-arrow" aria-hidden="true"></span>
         </a>`;
       }).join("")}</div>
-      <section class="dash-card"><h2><a class="badge-collection-link" href="#facts/${culture.id}">💡 Fun Facts <span class="home-chevron" aria-hidden="true"></span></a></h2>
-        <p>Discover more about ${culture.name} culture.</p></section>
-      <details class="dash-card topic architecture-topic" data-topic="${building}"><summary>Traditional Architecture</summary><p><strong>${building}</strong></p><p>${description}</p></details>
-      <section class="dash-card"><h2>Mini Quiz</h2><p>Answer all four questions to earn a culture badge.</p>
-        <a class="dash-button" href="#mini-quiz/${culture.id}">Start Mini Quiz →</a></section></div>`;
+    </div>`;
   },
   mount(_go, culture) {
     const previous = getProgress().lastExplore;
     saveProgress(progress => {
       if (previous?.id !== culture.id) progress.lastExplore = {id:culture.id, topic:null};
     });
-    for (const entry of app.querySelectorAll(".architecture-topic[data-topic]")) {
-      entry.addEventListener("toggle", () => {
-        if (!entry.open || !entry.isConnected) return;
-        saveProgress(progress => {
-          progress.lastExplore = {id:culture.id, topic:entry.dataset.topic};
-        });
-      });
-    }
   },
 };
