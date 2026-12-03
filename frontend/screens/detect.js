@@ -198,14 +198,12 @@ export function mount(go) {
   }
 
   async function frameFrom(video) {
-    if (!video.videoWidth || video.readyState < 2) return null;
-    const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
-    capture.width = Math.round(video.videoWidth * scale);
-    capture.height = Math.round(video.videoHeight * scale);
+    if (!video.videoWidth || !video.videoHeight || video.readyState < 2) return null;
+    capture.width = video.videoWidth;
+    capture.height = video.videoHeight;
     const context = capture.getContext("2d");
-    context.setTransform(-1, 0, 0, 1, capture.width, 0);
     context.drawImage(video, 0, 0, capture.width, capture.height);
-    return new Promise(resolve => capture.toBlob(resolve,"image/jpeg",.85));
+    return new Promise(resolve => capture.toBlob(resolve, "image/jpeg", 0.90));
   }
 
   function startVoting(generation) {
@@ -292,8 +290,6 @@ export function mount(go) {
 
       media.querySelector(".media-empty").hidden = true;
       if (page === "live") {
-        // The model already receives mirrored pixels, so its boxes match the mirrored video.
-        media.querySelector("canvas").style.transform = "none";
         host.querySelector('[data-action="stop"]').hidden = false;
         void liveFrame(video, generation);
       } else {
