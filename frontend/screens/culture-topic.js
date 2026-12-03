@@ -29,7 +29,7 @@ export function view({culture,topic}) {
         <h2>${escapeText(title)}</h2>
         <p>${formatDescription(description)}</p>
         ${illustrations.map(art => `<figure class="topic-illustration">
-          <img src="${imageAsset(art)}" alt="${escapeText(title)} illustration" loading="lazy">
+          <img src="./${art}" alt="${escapeText(title)} illustration" loading="lazy">
         </figure>`).join("")}
       </article>`).join("")}</div>
   </div>`;
