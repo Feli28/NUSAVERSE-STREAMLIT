@@ -281,6 +281,13 @@ export function mount(go) {
       if (generation !== cameraGeneration) return;
       button.hidden = page === "live";
       const media = host.querySelector(".detect-media");
+      const updatePreviewRatio = () => {
+        if (video.videoWidth && video.videoHeight) {
+          media.style.setProperty("--camera-ratio", `${video.videoWidth} / ${video.videoHeight}`);
+        }
+      };
+      video.onresize = updatePreviewRatio;
+      updatePreviewRatio();
       media.classList.add("live-preview");
 
       media.querySelector(".media-empty").hidden = true;

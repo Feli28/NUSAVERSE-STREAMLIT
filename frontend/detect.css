@@ -88,8 +88,6 @@
 .detect-choices .live { border: 2px solid currentColor; width: 22px; border-radius: 50%; }
 .detect-choices .live::after { background: currentColor; width: 8px; height: 8px; border-radius: 50%; inset: 0; margin: auto; }
 .detect-drop, .detect-media { width: min(90%, 285px); border-radius: 12px; }
-.detect-media.live-preview { aspect-ratio: 1; }
-.detect-media video, .detect-media canvas { object-fit: cover; }
 .detect-hold { width: min(90%, 285px); }
 .detect-camera-actions { margin-top: 14px; }
 .detect-button { max-width: 260px; padding: 7px 10px; }
