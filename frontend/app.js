@@ -1,6 +1,6 @@
 import {pauseProgress, prepareProgress, progressStatus} from "./progress.js";
 import {app, notify} from "./ui.js";
-import {checkingAuth, configError, hasActiveProfile, initializeSession, recovery, takeAuthMessage, takeCallbackError} from "./session.js";
+import {accountLanding, checkingAuth, configError, getProfile, hasActiveProfile, initializeSession, recovery, takeAuthMessage, takeCallbackError} from "./session.js";
 import {cultures} from "./cultures.js";
 import {nav} from "./dashboard-ui.js";
 import * as welcome from "./screens/welcome.js";
@@ -22,9 +22,10 @@ import * as miniQuiz from "./screens/mini-quiz.js";
 import {cultureFacts} from "./culture-facts.js";
 import {galleryTopics} from "./explore-content.js";
 import * as cultureTopic from "./screens/culture-topic.js";
+import * as admin from "./screens/admin.js";
 
 const publicScreens = {signin, signup, verify, forgot, "new-password":newPassword};
-const privateScreens = {home, puzzle, achievements, explore, culture:explore.detail, "culture-topic":cultureTopic, facts:funFacts, "mini-quiz":miniQuiz, badges, challenge, account, detect};
+const privateScreens = {admin, home, puzzle, achievements, explore, culture:explore.detail, "culture-topic":cultureTopic, facts:funFacts, "mini-quiz":miniQuiz, badges, challenge, account, detect};
 let cleanup = () => {};
 let loadingProgress;
 
@@ -45,10 +46,12 @@ function render() {
   if (!privateRoute && !hasActiveProfile()) pauseProgress();
   if (recovery && route !== "new-password") return go("new-password");
   const active = hasActiveProfile();
-  if (!recovery && active && !privateRoute) return go("home");
+  if (!recovery && active && !privateRoute) return go(accountLanding());
   if (privateRoute && !active) return go("signin");
 
-  if (privateRoute) {
+  if (route === "admin" && getProfile()?.role !== "admin") return go("home");
+
+  if (privateRoute && route !== "admin") {
     const pending = prepareProgress();
     if (pending) {
       app.textContent = "Loading your progress…";
@@ -95,7 +98,7 @@ function render() {
   const activeTab = {culture:"explore", "culture-topic":"explore", facts:"explore", "mini-quiz":"explore", badges:"explore", puzzle:"home", achievements:"home"}[route] ?? route;
   app.innerHTML = privateRoute
     ? `<div class="dash-content" tabindex="0" aria-label="Page content">${screenContent}</div>
-      <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${nav(activeTab)}`
+      <div class="dash-notices">${notice}<div id="progress-sync" class="notice" role="status" hidden></div></div>${route === "admin" ? "" : nav(activeTab)}`
     : screenContent + notice;
   const content = app.querySelector(".dash-content");
   if (galleryKey) {
@@ -105,7 +108,7 @@ function render() {
   }
   showProgressStatus();
   if (configError && screen !== welcome) notify(configError,true);
-  if (route === "signin" || route === "home") {
+  if (route === "signin" || route === "home" || route === "admin") {
     const {message,isError} = takeAuthMessage();
     if (message) notify(message,isError);
   }

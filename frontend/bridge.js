@@ -18,7 +18,7 @@ window.addEventListener("message", event => {
   }
 });
 
-export function predictInStreamlit(image, token, signal) {
+function requestStreamlit(payload, signal) {
   if (signal.aborted) return Promise.reject(signal.reason);
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
@@ -38,8 +38,16 @@ export function predictInStreamlit(image, token, signal) {
         resolve(result);
       },
     };
-    send("streamlit:setComponentValue", {value:{type:"predict", id, image, token}, dataType:"json"});
+    send("streamlit:setComponentValue", {value:{...payload, id}, dataType:"json"});
   });
+}
+
+export function predictInStreamlit(image, token, signal) {
+  return requestStreamlit({type:"predict", image, token}, signal);
+}
+
+export function signInWithUsername(username, password, signal) {
+  return requestStreamlit({type:"sign-in", username, password}, signal);
 }
 
 const root = document.querySelector("#app");

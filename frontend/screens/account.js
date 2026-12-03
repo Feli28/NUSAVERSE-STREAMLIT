@@ -23,6 +23,7 @@ export function view() {
         </dl>
         <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress>
       </section>
+      ${getProfile()?.role === "admin" ? '<a class="dash-button admin-profile-link" href="#admin">Admin Dashboard →</a>' : ""}
       <button type="button" class="dash-button" id="account-signout">Log Out</button>
     </div>
     <section class="dash-card"><h2>Badge Collection</h2>${badgeCollection(progress.badges)}</section>

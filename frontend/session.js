@@ -67,7 +67,7 @@ export async function openAccount({recordLogin = false, navigate = true} = {}) {
       authMessageIsError = true;
     }
   }
-  if (navigate && session?.user.id === currentSession.user.id) navigateTo("home");
+  if (navigate && session?.user.id === currentSession.user.id) navigateTo(accountLanding());
 }
 
 export function setSession(nextSession) {
@@ -141,4 +141,8 @@ export async function initializeSession(go, onChange) {
 
 export function getProfile() {
   return profile;
+}
+
+export function accountLanding() {
+  return getProfile()?.role === "admin" ? "admin" : "home";
 }
