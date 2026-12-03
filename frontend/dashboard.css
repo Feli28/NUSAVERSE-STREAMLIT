@@ -130,7 +130,9 @@
   overflow: hidden;
   padding: 4px 4px 7px;
 }
-.culture-card strong { display: block; padding: 3px 24px 0 4px; font-size: .85rem; }
+.culture-card-label { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 33px; padding: 4px 4px 0; }
+.culture-card strong { display: block; font-size: .85rem; }
+.culture-card-label strong { min-width: 0; overflow-wrap: anywhere; }
 .culture-card.shortcut { flex-basis: 29%; padding: 0 0 4px; }
 .culture-card.shortcut strong { text-align: center; padding: 3px 3px 0; font-size: .72rem; }
 .culture-arrow, .gallery-arrow {
@@ -143,9 +145,7 @@
   color: white;
 }
 .culture-arrow {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
+  flex: 0 0 22px;
 }
 .culture-arrow::before, .gallery-arrow::before {
   content: "";
@@ -518,3 +518,5 @@
 .profile-photo-button { margin: 6px auto 0; }
 .profile-photo-status { margin: 5px 0 0; }
 .profile-photo-status:empty { display: none; }
+
+.reward-hint { margin: 7px 0 14px; color: #67453e; font-size: .84rem; }

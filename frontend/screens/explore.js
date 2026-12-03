@@ -32,8 +32,9 @@ export const detail = {
       <p>Discover traditional dance, music, attire, and food.</p>
       <div class="gallery-shortcuts">
         <a class="dash-card" href="#facts/${culture.id}"><span aria-hidden="true">💡</span><strong>Fun Facts</strong><span class="home-chevron" aria-hidden="true"></span></a>
-        <a class="dash-card" href="#mini-quiz/${culture.id}"><span aria-hidden="true">🏅</span><strong>Mini Quiz</strong><span class="home-chevron" aria-hidden="true"></span></a>
+        <a class="dash-card" href="#mini-quiz/${culture.id}" aria-describedby="mini-quiz-reward"><span aria-hidden="true">🏅</span><strong>Mini Quiz</strong><span class="home-chevron" aria-hidden="true"></span></a>
       </div>
+      <p class="reward-hint" id="mini-quiz-reward">Answer all four Mini Quiz questions correctly to earn this culture’s badge.</p>
       <div class="gallery-topics">${galleryTopics.map(({id,label,icon}) => {
         const art = galleryImage(culture, id);
         return `<a class="gallery-topic" href="#culture-topic/${culture.id}/${id}">

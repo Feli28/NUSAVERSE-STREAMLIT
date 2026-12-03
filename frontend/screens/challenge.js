@@ -1,7 +1,7 @@
 import {app} from "../ui.js";
 import {quizzes} from "../challenge-questions.js";
 import {imageAsset} from "../image-assets.js";
-import {getProgress, saveProgress, score, reward, unlocks, maxPoints} from "../progress.js";
+import {getProgress, saveProgress, score, reward, unlocks, maxPoints, pieceCost} from "../progress.js";
 import {header, pointsLabel} from "../dashboard-ui.js";
 
 export const modes = {
@@ -51,6 +51,7 @@ export function view({mode, round}) {
         <strong>⭐ ${points} / ${maxPoints} points</strong>
         <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress></div>
         <a href="#puzzle">🧩 ${unlocks(points)} / 16 pieces</a></section>
+      <p class="reward-hint">Earn points in either game. Every ${pieceCost} points unlocks a puzzle piece.</p>
       <h2>Choose Your Challenge</h2>
       ${Object.entries(modes).map(([id, config]) => {
         const completed = getRounds(id, progress).filter(completeRound).length;
@@ -72,7 +73,8 @@ export function view({mode, round}) {
 
   return `<div class="dashboard challenge-page">${header()}${heading(label, "#challenge", points)}
     <p>${size} ${unit.toLowerCase()}s per round · +${reward[mode]} points per correct answer</p>
-    ${round ? '<p role="status">Complete the previous round to unlock this one.</p>' : ""}
+    ${round ? '<p class="reward-hint" role="status">Complete the previous round to unlock this one.</p>'
+      : active && active.number < rounds.length ? '<p class="reward-hint">Finish a round to unlock the next one.</p>' : ""}
     <ol class="round-list">${rounds.map(item => {
       const done = completeRound(item);
       const current = item === active;
