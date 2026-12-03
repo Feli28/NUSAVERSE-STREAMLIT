@@ -1,5 +1,6 @@
 import {app, notify} from "../ui.js";
 import {header} from "../dashboard-ui.js";
+import {imageAsset} from "../image-assets.js";
 import {auth, client, session} from "../session.js";
 
 const pageSize = 15;
@@ -8,7 +9,10 @@ const dateFormat = new Intl.DateTimeFormat("en", {dateStyle:"medium", timeZone:"
 export function view(parameter) {
   const users = parameter === "users";
   return `<div class="dashboard admin-page">
-    ${header()}<h1>Admin Dashboard</h1>
+    <div class="admin-cover" style="--admin-art:url('${imageAsset("assets/profile-background.webp")}')">
+      ${header()}
+      <h1>Admin Dashboard</h1>
+    </div>
     <nav class="badge-filters admin-tabs" aria-label="Admin navigation">
       <a href="#admin" ${users ? "" : 'aria-current="page"'}>Overview</a>
       <a href="#admin/users" ${users ? 'aria-current="page"' : ""}>Users</a>
