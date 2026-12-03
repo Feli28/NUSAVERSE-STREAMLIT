@@ -15,6 +15,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 5 * 1024 * 1024
+ANTRO_MAX_IMAGE_SIDE = 1600
 Image.MAX_IMAGE_PIXELS = 12_000_000
 log = logging.getLogger(__name__)
 nusaverse = components.declare_component("nusaverse_ui", path=str(ROOT / "frontend"))
@@ -130,6 +131,13 @@ def handle_prediction(message, supabase_url, key):
         return failure(429, "The detection service is busy. Please try again.")
     try:
         from inference import load_models, load_mtcnn, predict_faces
+
+        # Match the preprocessing used by the original Antro app.
+        longest_side = max(image.size)
+        if longest_side > ANTRO_MAX_IMAGE_SIDE:
+            scale = ANTRO_MAX_IMAGE_SIDE / longest_side
+            size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+            image = image.resize(size, Image.Resampling.LANCZOS)
 
         faces = predict_faces(image, load_models(), load_mtcnn())
         return {
