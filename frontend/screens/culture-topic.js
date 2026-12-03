@@ -18,21 +18,21 @@ function formatDescription(text) {
 export function view({culture,topic}) {
   const entries = exploreContent[culture.id][topic.id];
   const bannerPath = `assets/explore/${culture.id}/${topic.id}.webp`;
-  const banner = entries.some(([, , art]) => art === bannerPath) ? "" : imageAsset(bannerPath);
+  const banner = imageAsset(bannerPath);
   return `<div class="dashboard topic-page" data-topic-kind="${topic.id}">
     <div class="gallery-header"><a href="#culture/${culture.id}" aria-label="Back to Cultural Gallery">‹</a>${header()}</div>
     <span class="explore-tag">⌖ ${culture.name} Culture</span>
     <h1>${topic.label}</h1>
     <p class="topic-intro">${topic.intro}</p>
     ${banner.startsWith("data:") ? `<img class="topic-hero" src="${banner}" alt="">` : ""}
-    <div class="topic-entries">${entries.map(([title, description, art]) => `
+    <div class="topic-entries">${entries.map(([title, description, illustrations]) => `
       <article class="dash-card topic-entry">
         <h2>${escapeText(title)}</h2>
         <p>${formatDescription(description)}</p>
-        ${art ? `<figure class="topic-motion">
+        ${illustrations.map(art => `<figure class="topic-motion">
           <img src="${imageAsset(art)}" alt="${escapeText(title)} illustration" loading="lazy">
           <button type="button" aria-label="Play illustration animation for ${escapeText(title)}">▶ Play Animation</button>
-        </figure>` : ""}
+        </figure>`).join("")}
       </article>`).join("")}</div>
   </div>`;
 }
