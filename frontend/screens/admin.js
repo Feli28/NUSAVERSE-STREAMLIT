@@ -16,6 +16,7 @@ export function view(parameter) {
       <a href="#admin/users" ${users ? 'aria-current="page"' : ""}>Users</a>
     </nav>
     ${users ? '<form class="admin-search"><label><span class="admin-search-caption">Search by username</span><input name="query" type="search" maxlength="30"></label><button class="dash-button" type="submit">Search</button></form>' : ""}
+    <button class="dash-button" type="button" id="admin-refresh">Refresh</button>
     <div id="admin-panel" aria-label="${users ? "User accounts" : "Account overview"}"></div>
     <p id="admin-status" role="status"></p>
     <footer class="admin-footer">
@@ -36,6 +37,7 @@ export function mount(go, parameter) {
   const panel = app.querySelector("#admin-panel");
   const status = app.querySelector("#admin-status");
   const dialog = app.querySelector(".admin-confirm");
+  const refresh = app.querySelector("#admin-refresh");
   let page = 0;
   let query = "";
   let loading = false;
@@ -55,7 +57,7 @@ export function mount(go, parameter) {
       ["Inactive Accounts",Number(overview.users)-Number(overview.active_users)], ["Admins",overview.admins],
     ];
     panel.innerHTML = `<div class="admin-grid">${stats.map(([label,value]) =>
-      `<section class="dash-card"><h2>${label}</h2><strong>${Number(value)}</strong></section>`).join("")}</div>`;
+      `<section class="dash-card"><h2>${label}</h2><strong>${Number(value)}${label === "Admins" ? " / 3" : ""}</strong></section>`).join("")}</div>`;
   }
 
   function confirm(button, username, label, action, args) {
@@ -63,7 +65,11 @@ export function mount(go, parameter) {
     change = {action,args};
     confirmationTrigger = button;
     dialog.returnValue = "cancel";
-    dialog.querySelector("p").textContent = `${label} for ${username}?`;
+    const deleting = action === "admin_delete_account";
+    dialog.querySelector("p").textContent = deleting
+      ? `Permanently delete ${username} and their progress? This cannot be undone.`
+      : `${label} for ${username}?`;
+    dialog.querySelector('[value="confirm"]').textContent = deleting ? "Delete account" : "Confirm";
     dialog.showModal();
   }
 
@@ -84,6 +90,9 @@ export function mount(go, parameter) {
           [user.is_active ? "Deactivate account" : "Activate account", "admin_set_active", {p_user_id:user.id,p_active:!user.is_active}],
           [user.role === "admin" ? "Make user" : "Make admin", "admin_set_role", {p_user_id:user.id,p_role:user.role === "admin" ? "user" : "admin"}],
         ];
+        if (user.role === "user") {
+          buttons.push(["Delete account", "admin_delete_account", {p_user_id:user.id}]);
+        }
         for (const [label,action,args] of buttons) {
           const button = document.createElement("button");
           button.type = "button";
@@ -115,12 +124,18 @@ export function mount(go, parameter) {
   async function load(success) {
     if (loading) return;
     loading = true;
+    refresh.disabled = true;
     status.textContent = "Loading…";
     try {
       const users = parameter === "users";
-      const data = users ? await request("admin_list_users", {p_query:query,p_limit:pageSize,p_offset:page * pageSize})
+      let data = users ? await request("admin_list_users", {p_query:query,p_limit:pageSize,p_offset:page * pageSize})
         : await request("admin_stats");
       if (controller.signal.aborted) return;
+      if (users && page > 0 && !data.rows.length) {
+        page = Math.max(0, Math.ceil(data.total / pageSize) - 1);
+        data = await request("admin_list_users", {p_query:query,p_limit:pageSize,p_offset:page * pageSize});
+        if (controller.signal.aborted) return;
+      }
       if (users) renderUsers(data);
       else renderOverview(data);
       status.textContent = success ?? "";
@@ -128,9 +143,11 @@ export function mount(go, parameter) {
       if (!controller.signal.aborted) status.textContent = "Could not load admin data. Check access and try again.";
     } finally {
       loading = false;
+      refresh.disabled = false;
     }
   }
 
+  refresh.onclick = () => void load("Dashboard refreshed.");
   const search = app.querySelector(".admin-search");
   if (search) search.onsubmit = event => {
     event.preventDefault();
@@ -143,16 +160,27 @@ export function mount(go, parameter) {
     if (controller.signal.aborted || dialog.returnValue !== "confirm" || !change || loading) return;
     const {action,args} = change;
     loading = true;
+    refresh.disabled = true;
     confirmationTrigger.disabled = true;
     status.textContent = "Saving…";
+    const deleting = action === "admin_delete_account";
     try {
+      if (deleting) {
+        const {error} = await client.storage.from("nusaverse-avatars").remove([`${args.p_user_id}/avatar.jpg`]);
+        if (error && Number(error.statusCode) !== 404) throw error;
+      }
       await request(action,args);
       loading = false;
-      await load("Account updated.");
-    } catch {
+      await load(deleting ? "Account deleted." : "Account updated.");
+    } catch (error) {
       loading = false;
-      if (!controller.signal.aborted) status.textContent = "Could not update this account.";
+      if (!controller.signal.aborted) {
+        status.textContent = error?.message === "ADMIN_ACCOUNT_LIMIT_REACHED"
+          ? "Admin limit reached. Change an existing admin to a user before assigning another."
+          : deleting ? "Could not delete this account. Refresh and try again." : "Could not update this account.";
+      }
     } finally {
+      refresh.disabled = false;
       confirmationTrigger.disabled = false;
     }
   };
