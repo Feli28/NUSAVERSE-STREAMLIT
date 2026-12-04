@@ -43,6 +43,7 @@ export function mount(go, parameter) {
   let loading = false;
   let change;
   let confirmationTrigger;
+  let currentUsers;
 
   async function request(name, args) {
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]);
@@ -74,6 +75,7 @@ export function mount(go, parameter) {
   }
 
   function renderUsers({rows,total}) {
+    currentUsers = {rows,total};
     const cards = rows.map(user => {
       const card = document.createElement("section");
       card.className = "dash-card admin-user";
@@ -140,7 +142,11 @@ export function mount(go, parameter) {
       else renderOverview(data);
       status.textContent = success ?? "";
     } catch {
-      if (!controller.signal.aborted) status.textContent = "Could not load admin data. Check access and try again.";
+      if (!controller.signal.aborted) {
+        status.textContent = success === "Account deleted."
+          ? "Account deleted. Could not reload the list. Use Refresh to try again."
+          : "Could not load admin data. Check access and try again.";
+      }
     } finally {
       loading = false;
       refresh.disabled = false;
@@ -156,32 +162,57 @@ export function mount(go, parameter) {
     page = 0;
     void load();
   };
-  dialog.onclose = async () => {
-    if (controller.signal.aborted || dialog.returnValue !== "confirm" || !change || loading) return;
+  dialog.querySelector("form").onsubmit = async event => {
+    event.preventDefault();
+    const confirmed = event.submitter?.value === "confirm";
+    dialog.close();
+    if (!confirmed || controller.signal.aborted || !change || loading) return;
     const {action,args} = change;
+    change = undefined;
+    const trigger = confirmationTrigger;
     loading = true;
     refresh.disabled = true;
-    confirmationTrigger.disabled = true;
+    trigger.disabled = true;
     status.textContent = "Saving…";
     const deleting = action === "admin_delete_account";
     try {
-      if (deleting) {
-        const {error} = await client.storage.from("nusaverse-avatars").remove([`${args.p_user_id}/avatar.jpg`]);
-        if (error && Number(error.statusCode) !== 404) throw error;
+      try {
+        await request(action,args);
+      } catch (error) {
+        const needsAvatarRemoval = ["ADMIN_AVATAR_CLEANUP_REQUIRED", "Remove the avatar before deleting the user."];
+        if (!deleting || !needsAvatarRemoval.includes(error?.message)) throw error;
+        const {error: storageError} = await client.storage.from("nusaverse-avatars")
+          .remove([`${args.p_user_id}/avatar.jpg`]);
+        if (storageError && Number(storageError.statusCode) !== 404) {
+          throw new Error("ADMIN_AVATAR_REMOVAL_FAILED");
+        }
+        await request(action,args);
       }
-      await request(action,args);
+      if (controller.signal.aborted) return;
+      if (deleting && currentUsers) {
+        renderUsers({
+          rows: currentUsers.rows.filter(user => user.id !== args.p_user_id),
+          total: Math.max(0, currentUsers.total - 1),
+        });
+      }
       loading = false;
       await load(deleting ? "Account deleted." : "Account updated.");
     } catch (error) {
-      loading = false;
       if (!controller.signal.aborted) {
-        status.textContent = error?.message === "ADMIN_ACCOUNT_LIMIT_REACHED"
-          ? "Admin limit reached. Change an existing admin to a user before assigning another."
-          : deleting ? "Could not delete this account. Refresh and try again." : "Could not update this account.";
+        if (error?.message === "ADMIN_ACCOUNT_LIMIT_REACHED") {
+          status.textContent = "Admin limit reached. Change an existing admin to a user before assigning another.";
+        } else if (deleting && error?.message === "ADMIN_AVATAR_REMOVAL_FAILED") {
+          status.textContent = "Could not remove the profile photo. Check the Supabase avatar storage policies.";
+        } else {
+          const code = typeof error?.code === "string" && /^[A-Z0-9]{5,8}$/.test(error.code)
+            ? ` (${error.code})` : "";
+          status.textContent = deleting ? `Could not delete this account${code}.` : "Could not update this account.";
+        }
       }
     } finally {
+      loading = false;
       refresh.disabled = false;
-      confirmationTrigger.disabled = false;
+      trigger.disabled = false;
     }
   };
   app.querySelector("#admin-logout").onclick = async () => {
