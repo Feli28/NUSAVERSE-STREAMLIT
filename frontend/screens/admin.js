@@ -8,7 +8,7 @@ const dateFormat = new Intl.DateTimeFormat("en", {dateStyle:"medium", timeZone:"
 
 export function view(parameter) {
   const users = parameter === "users";
-  return `<div class="dashboard admin-page" style="--admin-art:url('${imageAsset("assets/profile-background.webp")}')">
+  return `<div class="dashboard admin-page" style="--admin-art:url('${imageAsset("assets/admin-background.webp")}')">
     ${header()}
     <h1>Admin Dashboard</h1>
     <nav class="badge-filters admin-tabs" aria-label="Admin navigation">
