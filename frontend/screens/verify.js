@@ -1,12 +1,15 @@
 import { app, primary, submit, notify } from "../ui.js";
 import { auth, callback } from "../session.js";
 
-export const html = `<section class="screen">
+export const html = `<section class="screen verify-screen">
       <h1>Check Your Email</h1>
       <div id="verification-details">
         <p>Look for a verification link at this address:</p>
         <p><strong id="pending-email"></strong></p>
         <p class="small">Check that the address is spelled correctly and that you can access its inbox. If it is wrong or you no longer use it, choose Change Email now.</p>
+      </div>
+      <div class="verify-delivery-status" role="status" aria-live="polite">
+        <p id="verify-delivery-warning" hidden>If the link still hasn’t arrived, the address may be mistyped, inactive, or unable to receive mail. Delivery can also be delayed. Choose Change Email if you’re unsure about the address.</p>
       </div>
       <hr class="rule">
       <form>
@@ -28,6 +31,15 @@ export function mount() {
     return;
   }
 
+  const warning = app.querySelector("#verify-delivery-warning");
+  let timer;
+  function scheduleReminder() {
+    clearTimeout(timer);
+    warning.hidden = true;
+    timer = setTimeout(() => { warning.hidden = false; }, 45_000);
+  }
+  scheduleReminder();
+
   submit(async () => {
     notify("", false, status);
     const {error} = await auth.resend({
@@ -42,6 +54,9 @@ export function mount() {
     if (error) {
       throw new Error("We could not resend the verification link. Check the address or try again shortly.");
     }
-    notify("Verification requested again. Check your inbox and spam folder.", false, status);
+    if (!warning.isConnected) return;
+    scheduleReminder();
+    notify("Verification requested again. Delivery is pending.", false, status);
   });
+  return () => clearTimeout(timer);
 }

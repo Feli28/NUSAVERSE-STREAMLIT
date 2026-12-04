@@ -51,3 +51,22 @@ video,canvas{width:100%;display:block;border-radius:10px}
     box-shadow: none;
   }
 }
+
+.verify-screen #verification-details p,
+.verify-screen form p,
+.verify-screen .verify-delivery-status p,
+.verify-screen + .notice {
+  text-align: justify;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.verify-delivery-status p:not([hidden]) {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #e4b89e;
+  border-radius: 10px;
+  background: #fae6d7;
+  color: #682f25;
+  font-size: .875rem;
+}

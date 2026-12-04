@@ -539,3 +539,11 @@
 .profile-photo-status:empty { display: none; }
 
 .reward-hint { margin: 7px 0 14px; color: #67453e; font-size: .84rem; }
+
+.explore-page > h1 + p,
+.gallery-page > h1 + p,
+.topic-page .topic-intro,
+.fact-sheet p {
+  text-align: justify;
+  hyphens: auto;
+}
