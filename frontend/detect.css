@@ -61,7 +61,19 @@
 .result-detail .result-photo { aspect-ratio: .9; object-fit:contain; }
 .detect-manual { display:flex; align-items:center; gap:8px; justify-content:space-between; background:#f3e2d3; border-radius:10px; padding:8px; margin:16px 0 0; font-size:.8rem; }
 .detect-manual .detect-button { width:auto; margin:0; }
-.detect-cultures { max-height:62svh; }
+.culture-list.detect-cultures {
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior-y: auto;
+}
+.detect-cultures .culture-art {
+  min-height: 0;
+  height: clamp(48px, 11svh, 96px);
+  aspect-ratio: auto;
+}
+.detect-cultures .culture-card { padding-bottom: 4px; }
+.detect-cultures .culture-card-label { min-height: 29px; }
 .detect-cultures a { text-decoration:none; }
 
 /* Compact Detect screens match the mobile frame used for the camera flow. */
@@ -98,3 +110,7 @@
 .detect-art > .detect-icon.photo { position: relative; width: 54px; height: 38px; border: 3px solid currentColor; border-radius: 9px; }
 .detect-art > .detect-icon.photo::before { content: ""; position: absolute; width: 18px; height: 8px; top: -10px; left: 6px; border: 3px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
 .detect-art > .detect-icon.photo::after { content: ""; position: absolute; width: 18px; height: 18px; inset: 0; margin: auto; border: 3px solid currentColor; border-radius: 50%; }
+
+@media (max-height: 650px) {
+  .detect-cultures .culture-art { height: clamp(40px, 9svh, 58px); }
+}
