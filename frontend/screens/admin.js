@@ -15,7 +15,7 @@ export function view(parameter) {
       <a href="#admin" ${users ? "" : 'aria-current="page"'}>Overview</a>
       <a href="#admin/users" ${users ? 'aria-current="page"' : ""}>Users</a>
     </nav>
-    ${users ? '<form class="admin-search"><label>Search by username<input name="query" type="search" maxlength="30"></label><button class="dash-button" type="submit">Search</button></form>' : ""}
+    ${users ? '<form class="admin-search"><label><span class="admin-search-caption">Search by username</span><input name="query" type="search" maxlength="30"></label><button class="dash-button" type="submit">Search</button></form>' : ""}
     <div id="admin-panel" aria-label="${users ? "User accounts" : "Account overview"}"></div>
     <p id="admin-status" role="status"></p>
     <footer class="admin-footer">
