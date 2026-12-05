@@ -547,3 +547,25 @@
   text-align: justify;
   hyphens: auto;
 }
+
+.weekly-leaderboard-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+.weekly-leaderboard #weekly-status { font-size: .85rem; }
+.weekly-leaders { list-style: none; padding: 0; margin: 0; }
+.weekly-leader {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+}
+.weekly-leader + .weekly-leader { border-top: 1px solid var(--border); }
+.weekly-leader strong { overflow-wrap: anywhere; }
+.weekly-leader > :last-child { white-space: nowrap; }

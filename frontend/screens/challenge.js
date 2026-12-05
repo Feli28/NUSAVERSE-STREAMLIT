@@ -52,6 +52,7 @@ export function view({mode, round}) {
         <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress></div>
         <a href="#puzzle">🧩 ${unlocks(points)} / 16 pieces</a></section>
       <p class="reward-hint">Earn points in either game. Every ${pieceCost} points unlocks a puzzle piece.</p>
+      <a class="dash-card weekly-leaderboard-link" href="#leaderboard">Weekly Leaderboard <span aria-hidden="true">→</span></a>
       <h2>Choose Your Challenge</h2>
       ${Object.entries(modes).map(([id, config]) => {
         const completed = getRounds(id, progress).filter(completeRound).length;
