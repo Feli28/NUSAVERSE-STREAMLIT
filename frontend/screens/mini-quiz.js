@@ -35,6 +35,7 @@ export function mount(_go, culture) {
     for (const button of options) {
       button.onclick = () => {
         if (question.options[Number(button.dataset.choice)] !== question.answer) {
+          button.classList.add("quiz-incorrect");
           feedback.textContent = "Not quite. Try another answer.";
           return;
         }

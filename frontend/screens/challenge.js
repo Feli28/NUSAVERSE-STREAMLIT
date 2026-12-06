@@ -135,6 +135,7 @@ export function mount(_go, {mode, round}) {
       button.onclick = () => {
         if (button.disabled) return;
         if (question.options[Number(button.dataset.option)] !== question.answer) {
+          button.classList.add("quiz-incorrect");
           feedback.textContent = "Not quite. Try another answer.";
           return;
         }

@@ -265,6 +265,12 @@
 .quiz-card .quiz-prompt { font-weight: 650; margin: 10px auto 14px; max-width: 35ch; }
 .quiz-card .quiz-option { text-align: left; min-height: 44px; border-color: #9eb7c4; background: #ffecdf; }
 .quiz-card .quiz-option.quiz-correct { opacity: 1; background: #e1efdf; border-color: #467242; }
+.quiz-card .quiz-option.quiz-incorrect {
+  opacity: 1;
+  background: #f9dfdb;
+  border-color: #aa453b;
+  color: #7b2d26;
+}
 .quiz-card .quiz-option span { font-weight: 700; margin-right: 5px; }
 .quiz-card #next-question { background: #386a80; margin: 0 auto; min-height: 40px; }
 .quiz-card .quiz-feedback { font-weight: 650; }
