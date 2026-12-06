@@ -5,31 +5,88 @@ import {header} from "../dashboard-ui.js";
 const dateFormat = new Intl.DateTimeFormat("en", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
+const hour = 3_600_000;
+const day = 24 * hour;
 
 export function view() {
   return `<div class="dashboard challenge-page weekly-leaderboard">
     ${header()}
     <header class="dash-heading"><a href="#challenge" aria-label="Back to Challenge">‹</a><h1>Weekly Leaderboard</h1></header>
-    <p>Earn points in Challenge to join this week’s ranking. A new week begins on Monday at 00:00 WIB.</p>
+    <section class="dash-card weekly-countdown" aria-label="Weekly countdown">
+      <span class="weekly-trophy" aria-hidden="true">🏆</span>
+      <div><h2>Week Ends In</h2><p id="weekly-countdown">—</p><p id="weekly-dates"></p></div>
+      <button id="weekly-refresh" class="dash-button" type="button">Refresh</button>
+    </section>
     <p id="weekly-status" role="status"></p>
-    <section class="dash-card" aria-labelledby="weekly-your-title">
-      <h2 id="weekly-your-title">Your Rank</h2>
-      <p id="weekly-your-rank">—</p>
-    </section>
-    <section class="dash-card" aria-labelledby="weekly-top-title">
+    <section class="dash-card weekly-board" aria-labelledby="weekly-top-title">
       <h2 id="weekly-top-title">Top 10 This Week</h2>
-      <ol id="weekly-leaders" class="weekly-leaders"></ol>
+      <p id="weekly-empty" hidden>No scores this week yet.</p>
+      <ol id="weekly-podium" class="weekly-podium" aria-label="Top three players" hidden></ol>
+      <div id="weekly-list" hidden>
+        <div class="weekly-table-heading" aria-hidden="true"><span>Rank</span><span>Player</span><span>Points</span></div>
+        <ol id="weekly-leaders" class="weekly-leaders"></ol>
+      </div>
     </section>
-    <button id="weekly-refresh" class="dash-button" type="button">Refresh</button>
+    <section class="dash-card weekly-own" aria-labelledby="weekly-your-title">
+      <span id="weekly-own-badge" class="weekly-own-badge" aria-hidden="true">—</span>
+      <div><h2 id="weekly-your-title">Your Rank</h2><p id="weekly-your-rank">—</p></div>
+      <a class="dash-button" href="#challenge">Play</a>
+    </section>
   </div>`;
+}
+
+function textElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function renderPodium(entries) {
+  return entries.map((entry, index) => {
+    const item = textElement("li", "weekly-podium-person", "");
+    item.dataset.slot = String(index + 1);
+    const avatar = textElement("span", "weekly-podium-avatar", entry.username.slice(0, 1).toUpperCase());
+    avatar.setAttribute("aria-hidden", "true");
+    item.append(
+      avatar,
+      textElement("strong", "weekly-podium-name", entry.username + (entry.is_you ? " (You)" : "")),
+      textElement("span", "weekly-podium-score", `${entry.points} pts`),
+      textElement("span", "weekly-podium-step", `#${entry.rank}`),
+    );
+    return item;
+  });
 }
 
 export function mount() {
   const controller = new AbortController();
   const status = app.querySelector("#weekly-status");
+  const countdown = app.querySelector("#weekly-countdown");
+  const dates = app.querySelector("#weekly-dates");
+  const podium = app.querySelector("#weekly-podium");
+  const list = app.querySelector("#weekly-list");
+  const empty = app.querySelector("#weekly-empty");
   const yourRank = app.querySelector("#weekly-your-rank");
+  const rankBadge = app.querySelector("#weekly-own-badge");
   const leaders = app.querySelector("#weekly-leaders");
   const refresh = app.querySelector("#weekly-refresh");
+  let interval;
+  let endTime;
+  let refreshedAtEnd;
+
+  function updateCountdown() {
+    const seconds = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds / 3600) % 24;
+    const minutes = Math.floor(seconds / 60) % 60;
+    const remaining = seconds % 60;
+    const pad = value => String(value).padStart(2, "0");
+    countdown.textContent = `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(remaining)}s`;
+    if (seconds === 0 && refreshedAtEnd !== endTime && !refresh.disabled) {
+      refreshedAtEnd = endTime;
+      void load();
+    }
+  }
 
   async function load() {
     refresh.disabled = true;
@@ -39,32 +96,32 @@ export function mount() {
       const {data,error} = await client.rpc("weekly_leaderboard").abortSignal(signal);
       if (controller.signal.aborted) return;
       if (error) throw error;
-      const start = new Date(`${data.week_start}T00:00:00Z`);
-      const end = new Date(start);
-      end.setUTCDate(end.getUTCDate() + 6);
-      status.textContent = `${dateFormat.formatRange(start, end)} · WIB`;
-      yourRank.textContent = data.me
-        ? `#${data.me.rank} · ${data.me.points} points`
-        : "Earn your first Challenge points this week to get ranked.";
 
-      leaders.replaceChildren();
-      if (!data.leaders.length) {
-        const empty = document.createElement("li");
-        empty.textContent = "No scores this week yet.";
-        leaders.append(empty);
-      }
-      for (const entry of data.leaders) {
-        const row = document.createElement("li");
-        row.className = "weekly-leader";
-        const rank = document.createElement("span");
-        rank.textContent = `#${entry.rank}`;
-        const name = document.createElement("strong");
-        name.textContent = entry.username + (entry.is_you ? " (You)" : "");
-        const points = document.createElement("span");
-        points.textContent = `${entry.points} pts`;
-        row.append(rank, name, points);
-        leaders.append(row);
-      }
+      const start = Date.parse(`${data.week_start}T00:00:00Z`);
+      dates.textContent = `${dateFormat.formatRange(start, start + 6 * day)} · WIB`;
+      endTime = start + 7 * day - 7 * hour;
+      updateCountdown();
+      interval ??= setInterval(updateCountdown, 1000);
+
+      rankBadge.textContent = data.me ? `#${data.me.rank}` : "—";
+      yourRank.textContent = data.me ? `${data.me.points} points this week` : "Earn Challenge points to get ranked.";
+
+      const topThree = data.leaders.slice(0, 3);
+      const remaining = data.leaders.slice(3);
+      podium.replaceChildren(...renderPodium(topThree));
+      podium.hidden = !topThree.length;
+      empty.hidden = Boolean(topThree.length);
+      list.hidden = !remaining.length;
+      leaders.replaceChildren(...remaining.map(entry => {
+        const row = textElement("li", "weekly-leader", "");
+        row.append(
+          textElement("span", "", `#${entry.rank}`),
+          textElement("strong", "", entry.username + (entry.is_you ? " (You)" : "")),
+          textElement("span", "", `${entry.points} pts`),
+        );
+        return row;
+      }));
+      status.textContent = "";
     } catch {
       if (!controller.signal.aborted) status.textContent = "Could not load weekly ranks. Try Refresh.";
     } finally {
@@ -74,5 +131,8 @@ export function mount() {
 
   refresh.onclick = () => void load();
   void load();
-  return () => controller.abort();
+  return () => {
+    controller.abort();
+    clearInterval(interval);
+  };
 }
