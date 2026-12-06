@@ -1,3 +1,4 @@
+import {app} from "../ui.js";
 import {header} from "../dashboard-ui.js";
 import {exploreContent} from "../explore-content.js";
 import {imageAsset} from "../image-assets.js";
@@ -28,13 +29,24 @@ export function view({culture,topic}) {
       <article class="dash-card topic-entry">
         <h2>${escapeText(title)}</h2>
         <p>${formatDescription(description)}</p>
-        ${illustrations.map(art => `<figure class="topic-illustration">
-          <img src="./${art}" alt="${escapeText(title)} illustration" loading="lazy">
+        ${illustrations.map(art => `<figure class="topic-illustration" hidden>
+          <img data-topic-image="${art}" alt="${escapeText(title)} illustration" loading="lazy">
         </figure>`).join("")}
       </article>`).join("")}</div>
   </div>`;
 }
 
 export function mount(_go, {culture,topic}) {
+  const images = [...app.querySelectorAll(".topic-illustration img[data-topic-image]")];
+  if (images.length) {
+    import(`../topic-images/${culture.id}.js`).then(({default: illustrations}) => {
+      for (const image of images) {
+        const source = illustrations[image.dataset.topicImage];
+        if (!image.isConnected || !source) continue;
+        image.src = source;
+        image.closest("figure").hidden = false;
+      }
+    }).catch(error => console.error("Could not load culture illustrations", error));
+  }
   saveProgress(progress => { progress.lastExplore = {id:culture.id,topic:topic.label}; });
 }

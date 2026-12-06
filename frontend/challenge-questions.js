@@ -87,14 +87,14 @@ export const quizzes = {
       prompt: "Which garment is shown in this illustration?",
       options: ["Ulos","Seppa Tallung Buku","Koteka","Baju Cele"],
       answer: "Ulos",
-      visual: "assets/challenge/05.webp",
+      visual: "assets/challenge/06.webp",
     },
     {
       id: 5,
       prompt: "Which building is shown in this illustration?",
       options: ["Honai","Rumah Bolon","Baileo","Rumah Tjong A Fie"],
       answer: "Rumah Bolon",
-      visual: "assets/challenge/06.webp",
+      visual: "assets/challenge/07.webp",
     },
     // Round 4
     {
@@ -102,14 +102,14 @@ export const quizzes = {
       prompt: "Which dish is shown in this illustration?",
       options: ["Papeda","Kue Keranjang","Arsik","Gudeg"],
       answer: "Arsik",
-      visual: "assets/challenge/07.webp",
+      visual: "assets/challenge/08.webp",
     },
     {
       id: 7,
       prompt: "Which dance is shown in this illustration?",
       options: ["Tortor","Serimpi","Tari Hudoq","Barongsai"],
       answer: "Barongsai",
-      visual: "assets/challenge/08.webp",
+      visual: "assets/challenge/09.webp",
     },
     // Round 5
     {
@@ -117,14 +117,14 @@ export const quizzes = {
       prompt: "Which garment is shown in this illustration?",
       options: ["Cheongsam","Kebaya","King Baba","Seppa Tallung Buku"],
       answer: "Cheongsam",
-      visual: "assets/challenge/09.webp",
+      visual: "assets/challenge/10.webp",
     },
     {
       id: 9,
-      prompt: "Which building is shown in this illustration?",
-      options: ["Rumah Betang","Rumah Tjong A Fie","Tongkonan","Honai"],
-      answer: "Rumah Tjong A Fie",
-      visual: "assets/challenge/10.webp",
+      prompt: "Which musical instrument is shown in this illustration?",
+      options: ["Guzheng","Erhu","Suona","Pipa"],
+      answer: "Erhu",
+      visual: "assets/challenge/11.webp",
     },
     // Round 6
     {
@@ -132,14 +132,14 @@ export const quizzes = {
       prompt: "Which dish is shown in this illustration?",
       options: ["Pa’piong","Sagu Lempeng","Kue Keranjang","Papeda"],
       answer: "Kue Keranjang",
-      visual: "assets/challenge/11.webp",
+      visual: "assets/challenge/12.webp",
     },
     {
       id: 11,
       prompt: "Which building is shown in this illustration?",
       options: ["Honai","Baileo","Rumah Bolon","Joglo"],
       answer: "Joglo",
-      visual: "assets/challenge/12.webp",
+      visual: "assets/challenge/13.webp",
     },
     // Round 7
     {
@@ -147,22 +147,22 @@ export const quizzes = {
       prompt: "Which dance is shown in this illustration?",
       options: ["Tari Hudoq","Cakalele","Tortor","Barongsai"],
       answer: "Tari Hudoq",
-      visual: "assets/challenge/13.webp",
+      visual: "assets/challenge/14.webp",
     },
     {
       id: 13,
       prompt: "Which dance is shown in this illustration?",
       options: ["Tortor","Pa’gellu","Barongsai","Serimpi"],
       answer: "Pa’gellu",
-      visual: "assets/challenge/14.webp",
+      visual: "assets/challenge/15.webp",
     },
     // Round 8
     {
       id: 14,
-      prompt: "Which building is shown in this illustration?",
-      options: ["Rumah Tjong A Fie","Joglo","Tongkonan","Rumah Betang"],
-      answer: "Tongkonan",
-      visual: "assets/challenge/15.webp",
+      prompt: "Which dance is shown in this illustration?",
+      options: ["Serimpi","Cakalele","Tortor","Tari Hudoq"],
+      answer: "Tortor",
+      visual: "assets/challenge/05.webp",
     },
     {
       id: 15,
