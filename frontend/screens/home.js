@@ -65,7 +65,7 @@ export function view() {
           <span class="home-chevron" aria-hidden="true"></span>
         </a>
         <a class="home-weekly-link" id="home-weekly-link" href="#leaderboard">
-          <strong>Weekly Leaderboard</strong>
+          <strong>Leaderboard</strong>
           <small id="home-weekly-summary" hidden></small>
         </a>
       </div>
