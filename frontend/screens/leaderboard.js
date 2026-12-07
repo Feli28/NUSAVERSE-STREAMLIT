@@ -8,19 +8,25 @@ const dateFormat = new Intl.DateTimeFormat("en", {
 const hour = 3_600_000;
 const day = 24 * hour;
 
-export function view() {
+export function view(period) {
+  const monthly = period === "monthly";
+  const label = monthly ? "Month" : "Week";
   return `<div class="dashboard challenge-page weekly-leaderboard">
     ${header()}
-    <header class="dash-heading"><a href="#challenge" aria-label="Back to Challenge">‹</a><h1>Weekly Leaderboard</h1></header>
-    <section class="dash-card weekly-countdown" aria-label="Weekly countdown">
+    <header class="dash-heading"><a href="#challenge" aria-label="Back to Challenge">‹</a><h1>Leaderboard</h1></header>
+    <nav class="leaderboard-periods" aria-label="Leaderboard period">
+      <a href="#leaderboard" ${monthly ? "" : 'aria-current="page"'}>Weekly</a>
+      <a href="#leaderboard/monthly" ${monthly ? 'aria-current="page"' : ""}>Monthly</a>
+    </nav>
+    <section class="dash-card weekly-countdown" aria-label="${label} countdown">
       <span class="weekly-trophy" aria-hidden="true">🏆</span>
-      <div><h2>Week Ends In</h2><p id="weekly-countdown">—</p><p id="weekly-dates"></p></div>
+      <div><h2>${label} Ends In</h2><p id="weekly-countdown">—</p><p id="weekly-dates"></p></div>
       <button id="weekly-refresh" class="dash-button" type="button">Refresh</button>
     </section>
     <p id="weekly-status" role="status"></p>
     <section class="dash-card weekly-board" aria-labelledby="weekly-top-title">
-      <h2 id="weekly-top-title">Top 10 This Week</h2>
-      <p id="weekly-empty" hidden>No scores this week yet.</p>
+      <h2 id="weekly-top-title">Top 10 This ${label}</h2>
+      <p id="weekly-empty" hidden>No scores this ${label.toLowerCase()} yet.</p>
       <ol id="weekly-podium" class="weekly-podium" aria-label="Top three players" hidden></ol>
       <div id="weekly-list" hidden>
         <div class="weekly-table-heading" aria-hidden="true"><span>Rank</span><span>Player</span><span>Points</span></div>
@@ -58,7 +64,9 @@ function renderPodium(entries) {
   });
 }
 
-export function mount() {
+export function mount(_go, period) {
+  const monthly = period === "monthly";
+  const periodName = monthly ? "month" : "week";
   const controller = new AbortController();
   const status = app.querySelector("#weekly-status");
   const countdown = app.querySelector("#weekly-countdown");
@@ -90,21 +98,24 @@ export function mount() {
 
   async function load() {
     refresh.disabled = true;
-    status.textContent = "Loading weekly ranks…";
+    status.textContent = "Loading ranks…";
     try {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
-      const {data,error} = await client.rpc("weekly_leaderboard").abortSignal(signal);
+      const {data,error} = await client.rpc(monthly ? "monthly_leaderboard" : "weekly_leaderboard").abortSignal(signal);
       if (controller.signal.aborted) return;
       if (error) throw error;
 
-      const start = Date.parse(`${data.week_start}T00:00:00Z`);
-      dates.textContent = `${dateFormat.formatRange(start, start + 6 * day)} · WIB`;
-      endTime = start + 7 * day - 7 * hour;
+      const start = new Date(`${monthly ? data.month_start : data.week_start}T00:00:00Z`);
+      const nextStart = monthly
+        ? Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)
+        : start.getTime() + 7 * day;
+      dates.textContent = `${dateFormat.formatRange(start, nextStart - day)} · WIB`;
+      endTime = nextStart - 7 * hour;
       updateCountdown();
       interval ??= setInterval(updateCountdown, 1000);
 
       rankBadge.textContent = data.me ? `#${data.me.rank}` : "—";
-      yourRank.textContent = data.me ? `${data.me.points} points this week` : "Earn Challenge points to get ranked.";
+      yourRank.textContent = data.me ? `${data.me.points} points this ${periodName}` : "Earn Challenge points to get ranked.";
 
       const topThree = data.leaders.slice(0, 3);
       const remaining = data.leaders.slice(3);
@@ -123,7 +134,7 @@ export function mount() {
       }));
       status.textContent = "";
     } catch {
-      if (!controller.signal.aborted) status.textContent = "Could not load weekly ranks. Try Refresh.";
+      if (!controller.signal.aborted) status.textContent = "Could not load ranks. Try Refresh.";
     } finally {
       refresh.disabled = false;
     }

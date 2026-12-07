@@ -674,3 +674,23 @@
 .home-weekly-link:hover strong,
 .home-weekly-link:focus-visible strong { text-decoration: underline; }
 .home-weekly-link small { display: block; margin-top: 2px; font-size: .73rem; }
+
+.challenge-leaderboard-title { display: inline-flex; align-items: center; gap: 8px; }
+.leaderboard-periods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 10px;
+  border-radius: 13px;
+  background: #efd4c1;
+}
+.leaderboard-periods a {
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.leaderboard-periods a[aria-current="page"] { background: #a64737; color: white; }
