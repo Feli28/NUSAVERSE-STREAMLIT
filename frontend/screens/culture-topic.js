@@ -16,8 +16,11 @@ function formatDescription(text) {
 
 export function view({culture,topic}) {
   const entries = exploreContent[culture.id][topic.id];
-  return `<div class="dashboard topic-page" aria-label="${escapeText(culture.name)} · ${escapeText(topic.label)}">
+  const cultureName = culture.id === "chinese" ? "Chinese Indonesian" : culture.name;
+  const title = escapeText(`${topic.label} – ${cultureName}`);
+  return `<div class="dashboard topic-page" aria-labelledby="topic-title">
     <div class="gallery-header"><a href="#culture/${culture.id}" aria-label="Back to Cultural Gallery">‹</a>${header()}</div>
+    <h1 id="topic-title">${title}</h1>
     <div class="topic-entries">${entries.map(([title, description, illustrations]) => `
       <article class="dash-card topic-entry">
         <h2>${escapeText(title)}</h2>
