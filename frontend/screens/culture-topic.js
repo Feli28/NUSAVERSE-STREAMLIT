@@ -1,7 +1,6 @@
 import {app} from "../ui.js";
 import {header} from "../dashboard-ui.js";
 import {exploreContent} from "../explore-content.js";
-import {imageAsset} from "../image-assets.js";
 import {saveProgress} from "../progress.js";
 
 function escapeText(text) {
@@ -17,14 +16,8 @@ function formatDescription(text) {
 
 export function view({culture,topic}) {
   const entries = exploreContent[culture.id][topic.id];
-  const bannerPath = `assets/explore/${culture.id}/${topic.id}.webp`;
-  const banner = imageAsset(bannerPath);
-  return `<div class="dashboard topic-page">
+  return `<div class="dashboard topic-page" aria-label="${escapeText(culture.name)} · ${escapeText(topic.label)}">
     <div class="gallery-header"><a href="#culture/${culture.id}" aria-label="Back to Cultural Gallery">‹</a>${header()}</div>
-    <span class="explore-tag">⌖ ${culture.name} Culture</span>
-    <h1>${topic.label}</h1>
-    <p class="topic-intro">${topic.intro}</p>
-    ${banner.startsWith("data:") ? `<img class="topic-hero" src="${banner}" alt="">` : ""}
     <div class="topic-entries">${entries.map(([title, description, illustrations]) => `
       <article class="dash-card topic-entry">
         <h2>${escapeText(title)}</h2>

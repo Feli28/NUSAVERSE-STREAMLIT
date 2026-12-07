@@ -3,7 +3,7 @@ import {quizzes} from "../challenge-questions.js";
 import {modes} from "./challenge.js";
 import {config} from "../config.js";
 import {app, notify} from "../ui.js";
-import {auth, getProfile} from "../session.js";
+import {auth, client, getProfile} from "../session.js";
 import {cultures, traditionalMusic} from "../cultures.js";
 import {galleryTopics} from "../explore-content.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
@@ -64,6 +64,10 @@ export function view() {
           <span><strong>${mode?.label ?? "Challenge"}</strong><small>${mode ? next : "Play a quiz to earn points"}</small></span>
           <span class="home-chevron" aria-hidden="true"></span>
         </a>
+        <a class="home-weekly-link" id="home-weekly-link" href="#leaderboard">
+          <strong>Weekly Leaderboard</strong>
+          <small id="home-weekly-summary" hidden></small>
+        </a>
       </div>
     </section>
     <section class="dash-card"><h2><a class="home-chevron-link" href="#explore">Explore Nusa <span class="home-chevron" aria-hidden="true"></span></a></h2>
@@ -75,6 +79,26 @@ export function view() {
 }
 
 export function mount(go) {
+  const controller = new AbortController();
+  const rankLink = app.querySelector("#home-weekly-link");
+  const rankSummary = app.querySelector("#home-weekly-summary");
+
+  async function loadWeeklyRank() {
+    try {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
+      const {data, error} = await client.rpc("weekly_leaderboard").abortSignal(signal);
+      if (error || controller.signal.aborted || !data) return;
+      rankSummary.textContent = data.me
+        ? `#${data.me.rank} this week · ${data.me.points} pts`
+        : "Play Challenge to get ranked →";
+      if (!data.me) rankLink.href = "#challenge";
+      rankSummary.hidden = false;
+    } catch {
+      // Keep the leaderboard link available when the request is offline.
+    }
+  }
+
+  void loadWeeklyRank();
   app.querySelector("#home-greeting").textContent = `Hi, ${getProfile()?.username || "Explorer"}!`;
   if (config.homeBannerUrl) {
     const banner = new Image();
@@ -114,4 +138,5 @@ export function mount(go) {
     if (error) notify(error.message, true);
     else go("signin");
   };
+  return () => controller.abort();
 }

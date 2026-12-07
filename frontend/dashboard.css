@@ -259,7 +259,14 @@
 .challenge-mode-icon { display: grid; place-items: center; font-size: 1.6rem; background: #dbeaf0; }
 .challenge-reward, .challenge-play { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: .73rem; }
 .challenge-reward { background: #d6e8ef; color: #274d60; }
-.challenge-play { background: #f3b69e; color: #502922; white-space: nowrap; }
+.challenge-play {
+  background: #a64737;
+  color: #fff;
+  padding: 6px 10px;
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .quiz-card { text-align: center; background: #fff8ef; }
 .quiz-card .quiz-image { width: min(100%, 310px); margin: 10px auto; border-radius: 12px; object-fit: cover; }
 .quiz-card .quiz-prompt { font-weight: 650; margin: 10px auto 14px; max-width: 35ch; }
@@ -564,15 +571,13 @@
   text-decoration: none;
   font-weight: 700;
 }
-.weekly-leaderboard-link > span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #efd2bd;
-  color: #80382c;
+.weekly-leaderboard-link .culture-arrow {
+  flex-basis: 30px;
+  width: 30px;
+  height: 30px;
 }
+.weekly-leaderboard-link .culture-arrow::before { width: 14px; height: 2.5px; }
+.weekly-leaderboard-link .culture-arrow::after { width: 7px; height: 7px; }
 .weekly-countdown, .weekly-own {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -652,3 +657,20 @@
 .weekly-leader strong { overflow-wrap: anywhere; }
 .weekly-leader > :last-child { white-space: nowrap; }
 .weekly-own { background: #fff3e6; }
+
+.topic-page > .gallery-header { margin-bottom: 10px; }
+.home-weekly-link {
+  display: block;
+  margin-top: 9px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #f3e2d2;
+  color: var(--ink);
+  font-size: .78rem;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.home-weekly-link:hover strong,
+.home-weekly-link:focus-visible strong { text-decoration: underline; }
+.home-weekly-link small { display: block; margin-top: 2px; font-size: .73rem; }
