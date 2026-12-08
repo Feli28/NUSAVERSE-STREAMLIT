@@ -3,6 +3,7 @@ import {getProgress, saveProgress} from "../progress.js";
 import {badgeCollection, cultureArt, cultureLink, header} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
 import {galleryTopics} from "../explore-content.js";
+import {mountOriginMap, originSection} from "../origin-map.js";
 
 export function view() {
   const {badges} = getProgress();
@@ -30,6 +31,7 @@ export const detail = {
       </div>
       <h1>Explore ${name} Culture</h1>
       <p>Discover traditional dance, music, attire, and food.</p>
+      ${originSection(culture)}
       <div class="gallery-shortcuts">
         <a class="dash-card" href="#facts/${culture.id}"><span aria-hidden="true">💡</span><strong>Fun Facts</strong><span class="home-chevron" aria-hidden="true"></span></a>
         <a class="dash-card" href="#mini-quiz/${culture.id}" aria-describedby="mini-quiz-reward"><span aria-hidden="true">🏅</span><strong>Mini Quiz</strong><span class="home-chevron" aria-hidden="true"></span></a>
@@ -49,5 +51,6 @@ export const detail = {
     saveProgress(progress => {
       if (previous?.id !== culture.id) progress.lastExplore = {id:culture.id, topic:null};
     });
+    return mountOriginMap(culture.id);
   },
 };
