@@ -1,4 +1,4 @@
-"""Streamlit host for the existing NUSAVERSE interface."""
+"""Streamlit host for the NusaQuest interface."""
 import base64
 import binascii
 import logging
@@ -18,7 +18,7 @@ LIMIT = 5 * 1024 * 1024
 ANTRO_MAX_IMAGE_SIDE = 1600
 Image.MAX_IMAGE_PIXELS = 12_000_000
 log = logging.getLogger(__name__)
-nusaverse = components.declare_component("nusaverse_ui", path=str(ROOT / "frontend"))
+nusaquest = components.declare_component("nusaquest_ui", path=str(ROOT / "frontend"))
 
 
 @st.cache_resource
@@ -165,14 +165,14 @@ def handle_prediction(message, supabase_url, key):
 
 
 def main():
-    st.set_page_config(page_title="NUSAVERSE", layout="wide", initial_sidebar_state="collapsed")
+    st.set_page_config(page_title="NUSAQUEST", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(
         """<style>
         [data-testid="stHeader"], [data-testid="stToolbar"] {display:none}
         [data-testid="stMainBlockContainer"] {max-width:none;padding:0}
-        iframe[title$="nusaverse_ui"] {display:block;width:100%;border:0}
+        iframe[title$="nusaquest_ui"] {display:block;width:100%;border:0}
         @media (max-width: 649px), (hover: none) and (pointer: coarse) {
-          iframe[title$="nusaverse_ui"] {
+          iframe[title$="nusaquest_ui"] {
             position: fixed;
             z-index: 10;
             top: 0;
@@ -192,7 +192,7 @@ def main():
         return
 
     response = st.session_state.get("component_response")
-    request = nusaverse(
+    request = nusaquest(
         config={"supabaseUrl": url, "supabasePublicKey": key, "publicAppUrl": public_url},
         response=response,
         default=None,

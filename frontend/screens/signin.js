@@ -5,7 +5,7 @@ import {signInWithUsername} from "../bridge.js";
 export const html = `<section class="screen signin">${brand}<form><label>Username<input name="username" autocomplete="username" minlength="3" maxlength="30" required></label>
       ${passwordField("Password", "password")}${primary("Log In")}</form>
       <p class="center small"><a href="#forgot">Forgot Password?</a></p>
-      <p class="small">New to NusaVerse?<br><a href="#signup">Sign Up</a></p></section>`;
+      <p class="small">New to NusaQuest?<br><a href="#signup">Sign Up</a></p></section>`;
 
 export function mount() {
   const controller = new AbortController();

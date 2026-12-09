@@ -18,7 +18,7 @@ export function view() {
       <h2>Total Cultural Achievement</h2>
       <strong>${count}/${total} Accumulated Badges</strong>
       <progress max="${total}" value="${count}" aria-label="Accumulated badges"></progress>
-      <small>NusaVerse has ${total} cultural badges.</small>
+      <small>NusaQuest has ${total} cultural badges.</small>
     </section>
     <div class="badge-filters" role="group" aria-label="Filter cultural badges">${filters.map(([id, label, size]) =>
       `<button type="button" data-badge-filter="${id}" aria-pressed="${id === "all"}" aria-controls="badge-grid">${label} (${size})</button>`,

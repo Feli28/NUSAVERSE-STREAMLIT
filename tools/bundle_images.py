@@ -1,4 +1,4 @@
-"""Pack local NUSAVERSE images into the Streamlit component's JS module."""
+"""Pack local NusaQuest images into the Streamlit component's JS module."""
 import base64
 import json
 from pathlib import Path

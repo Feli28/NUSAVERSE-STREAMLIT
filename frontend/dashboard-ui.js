@@ -1,5 +1,6 @@
 import {cultures} from "./cultures.js";
 import {imageAsset} from "./image-assets.js";
+import {logoSrc} from "./logo-asset.js";
 import {pieceCost, unlocks} from "./progress.js";
 
 const controllerIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
@@ -28,7 +29,7 @@ export function nav(active) {
 }
 
 export function header() {
-  return `<header class="dash-brand"><img src="${imageAsset("logo.png")}" alt="NUSAVERSE"></header>`;
+  return `<header class="dash-brand"><img src="${logoSrc}" alt="NUSAQUEST"></header>`;
 }
 
 export function pointsLabel(points) {

@@ -20,7 +20,7 @@ export function view(parameter) {
     <div id="admin-panel" aria-label="${users ? "User accounts" : "Account overview"}"></div>
     <p id="admin-status" role="status"></p>
     <footer class="admin-footer">
-      <a class="dash-button" href="#home">Back to NusaVerse</a>
+      <a class="dash-button" href="#home">Back to NusaQuest</a>
       <button class="link" type="button" id="admin-logout">Log Out</button>
     </footer>
     <dialog class="admin-confirm" aria-labelledby="admin-confirm-title">

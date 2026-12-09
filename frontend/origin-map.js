@@ -12,7 +12,7 @@ const origins = {
   ambon: {
     island: "Ambon Island, Maluku Islands",
     region: "Maluku Province in eastern Indonesia. Ambon City is the provincial capital.",
-    note: "In NUSAVERSE, “Ambon” represents the wider Maluku cultural region.",
+    note: "In NusaQuest, “Ambon” represents the wider Maluku cultural region.",
     pins: [{label: "Ambon Island", x: 70.99, y: 54.63}],
   },
   batak: {
