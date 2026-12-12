@@ -2,13 +2,14 @@ import {app} from "../ui.js";
 import {cultureFacts} from "../culture-facts.js";
 import {imageAsset} from "../image-assets.js";
 import {saveProgress} from "../progress.js";
+import {localizeFacts} from "../i18n.js";
 import {detail as gallery} from "./explore.js";
 
 // Horizontal crop positions keep faces centered inside the portrait frame.
 const portraitPosition = {ambon:50, batak:6, chinese:10, javanese:4, kalimantan:10, papuan:9, toraja:52};
 
 export function view({culture,index}) {
-  const entries = cultureFacts[culture.id];
+  const entries = localizeFacts(culture.id, cultureFacts[culture.id]);
   return `${gallery.view(culture)}
     <dialog class="fact-book" aria-labelledby="fact-book-title">
       <header class="fact-book-header">
@@ -41,7 +42,7 @@ export function view({culture,index}) {
 }
 
 export function mount(go, {culture,index,fromGallery}) {
-  const entries = cultureFacts[culture.id];
+  const entries = localizeFacts(culture.id, cultureFacts[culture.id]);
   const dialog = app.querySelector(".fact-book");
   const sheet = dialog.querySelector(".fact-sheet");
   const body = dialog.querySelector(".fact-book-body");

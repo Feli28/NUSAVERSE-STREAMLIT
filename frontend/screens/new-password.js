@@ -1,5 +1,5 @@
 import { app, passwordField, primary, submit, notify } from "../ui.js";
-import { auth, session, client, openAccount, recovery, finishRecovery, setAuthMessage } from "../session.js";
+import { auth, session, client, setSession, recovery, finishRecovery, setAuthMessage } from "../session.js";
 
 export const html = `<section class="screen"><h1>Create New Password</h1>
       <form>${passwordField("New Password", "password", true)}<small>Minimum 8 characters</small>
@@ -12,13 +12,15 @@ export function mount(go) {
     if (password !== confirmation) throw new Error("The passwords do not match.");
     const {error} = await auth.updateUser({password});
     if (error) throw error;
-    const {error: auditError} = await client.rpc("log_event", {p_action: "password_reset_completed"});
-    setAuthMessage(
-      auditError ? "Your password was changed. The reset event could not be logged." : "Your password was changed.",
-      Boolean(auditError),
-    );
+    await client.rpc("log_event", {p_action: "password_reset_completed"});
+    // After a reset the user logs in again with the new password instead of landing straight on Home.
     finishRecovery();
-    await openAccount();
+    await auth.signOut({scope: "local"});
+    setSession(undefined);
+    // The sign-out re-renders the page once; let that settle so the message below survives the redirect.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    setAuthMessage("Your password was changed. Log in with your new password.");
+    go("signin");
   });
   app.querySelector("#new-link").onclick = async () => {
     if (recovery && session) {

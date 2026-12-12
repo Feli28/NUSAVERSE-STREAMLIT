@@ -2,6 +2,7 @@ import {app} from "../ui.js";
 import {badgeArt, header, pointsLabel} from "../dashboard-ui.js";
 import {getProgress, saveProgress, score} from "../progress.js";
 import {miniQuiz} from "../quiz.js";
+import {questionText} from "../i18n.js";
 
 export function view(culture) {
   return `<div class="dashboard mini-quiz-page">
@@ -19,10 +20,12 @@ export function mount(_go, culture) {
 
   function showQuestion(focus = false) {
     const question = questions[index];
+    // Only the wording changes with the language; answers are still checked against the English data.
+    const shown = questionText("mini", {culture:culture.id, index}, question);
     area.innerHTML = `<section class="dash-card quiz-card mini-question">
       <span class="challenge-reward">Question ${index + 1} of ${questions.length}</span>
-      <h2 class="quiz-prompt" tabindex="-1">${question.prompt}</h2>
-      <div class="quiz-options">${question.options.map((option, choice) =>
+      <h2 class="quiz-prompt" tabindex="-1">${shown.prompt}</h2>
+      <div class="quiz-options">${shown.options.map((option, choice) =>
         `<button class="quiz-option" type="button" data-choice="${choice}"><span aria-hidden="true">${String.fromCharCode(65 + choice)}.</span> ${option}</button>`,
       ).join("")}</div>
       <p class="quiz-feedback" role="status"></p>

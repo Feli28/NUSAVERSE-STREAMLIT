@@ -70,3 +70,15 @@ video,canvas{width:100%;display:block;border-radius:10px}
   color: #682f25;
   font-size: .875rem;
 }
+
+/* Show/hide password button (sits over the right edge of the input). */
+.password-field{position:relative}
+.password-field input{padding-right:46px}
+.password-toggle{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:36px;height:35px;padding:0;background:none;color:#572723;border-radius:8px}
+.password-toggle:hover{background:#9b564c1f}
+.password-toggle:focus-visible{outline:2px solid #572723;outline-offset:1px}
+
+/* Desktop: keep the frame inside the visible window so the bottom navigation never falls below the fold. */
+@media (min-width: 650px) and (hover: hover) {
+  .phone { height: min(860px, calc(100dvh - 44px)); }
+}

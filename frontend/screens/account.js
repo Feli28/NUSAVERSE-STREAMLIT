@@ -3,6 +3,7 @@ import {auth, client, getProfile, session} from "../session.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {header, badgeCollection, puzzleGrid, target} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
+import {getLanguage, languages, setLanguage} from "../i18n.js";
 
 export function view() {
   const progress = getProgress();
@@ -14,7 +15,7 @@ export function view() {
       <section class="profile-identity">
         <h1>Profile</h1>
         <div class="profile-avatar"><span aria-hidden="true"></span><img alt="Profile photo" hidden></div>
-        <h2 id="account-name"></h2><p id="account-email"></p>
+        <h2 id="account-name" translate="no"></h2><p id="account-email" translate="no"></p>
         <button class="dash-button profile-photo-button" id="edit-profile-photo" type="button">Edit Photo</button>
         <input id="profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <p class="profile-photo-status" role="status"></p>
@@ -28,10 +29,16 @@ export function view() {
         <progress max="${maxPoints}" value="${points}" aria-label="Points progress"></progress>
       </section>
       ${getProfile()?.role === "admin" ? '<a class="dash-button admin-profile-link" href="#admin">Admin Dashboard →</a>' : ""}
+      <button class="dash-button language-button" id="language-button" type="button" aria-haspopup="dialog">🌐 Language · ${languages.find(([code]) => code === getLanguage())[1]}</button>
     </div>
     <section class="dash-card"><h2>Badge Collection</h2>${badgeCollection(progress.badges)}</section>
     <section class="dash-card"><h2>Culture Puzzle</h2>${puzzleGrid(points)}
       <p class="target">${target(points)}</p><a href="#puzzle">View Puzzle →</a></section>
+    <dialog class="admin-confirm language-dialog" aria-labelledby="language-title">
+      <form method="dialog"><h2 id="language-title">Choose language</h2>
+      ${languages.map(([code, name]) => `<button class="dash-button language-option" value="${code}" translate="no" ${code === getLanguage() ? 'aria-current="true"' : ""}>${name}${code === getLanguage() ? " ✓" : ""}</button>`).join("")}
+      <button class="link" value="cancel" autofocus>Cancel</button></form>
+    </dialog>
     </div>`;
 }
 
@@ -111,6 +118,16 @@ export function mount(go) {
       edit.disabled = false;
     }
   };
+
+  const languageDialog = app.querySelector(".language-dialog");
+  app.querySelector("#language-button").onclick = () => {
+    languageDialog.returnValue = "";
+    languageDialog.showModal();
+  };
+  languageDialog.addEventListener("close", () => {
+    const choice = languageDialog.returnValue;
+    if (choice && choice !== "cancel") setLanguage(choice); // screens are rebuilt in the new language
+  });
 
   app.querySelector("#account-signout").onclick = async () => {
     const {error} = await auth.signOut();

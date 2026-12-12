@@ -2,6 +2,7 @@ import {pauseProgress, prepareProgress, progressStatus} from "./progress.js";
 import {app, notify} from "./ui.js";
 import {accountLanding, checkingAuth, configError, getProfile, hasActiveProfile, initializeSession, recovery, takeAuthMessage, takeCallbackError} from "./session.js";
 import {cultures} from "./cultures.js";
+import {startTranslation} from "./i18n.js";
 import {nav} from "./dashboard-ui.js";
 import * as welcome from "./screens/welcome.js";
 import * as signin from "./screens/signin.js";
@@ -127,6 +128,8 @@ function showProgressStatus() {
 
 window.addEventListener("progress-sync-status", showProgressStatus);
 window.addEventListener("hashchange",render);
+window.addEventListener("nusaquest-language",render);
+startTranslation();
 render();
 await initializeSession(go,render);
 render();

@@ -1,8 +1,9 @@
 import {app} from "../ui.js";
 import {client} from "../session.js";
 import {header} from "../dashboard-ui.js";
+import {dateLocale} from "../i18n.js";
 
-const dateFormat = new Intl.DateTimeFormat("en", {
+const makeDateFormat = () => new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
 const hour = 3_600_000;
@@ -48,6 +49,19 @@ function textElement(tag, className, text) {
   return element;
 }
 
+// The username is shown exactly as typed; only the "(You)" marker is translated.
+function nameElement(className, entry) {
+  const element = textElement("strong", className, entry.username);
+  element.setAttribute("translate", "no");
+  if (entry.is_you) {
+    const you = document.createElement("span");
+    you.setAttribute("translate", "yes");
+    you.textContent = " (You)";
+    element.append(you);
+  }
+  return element;
+}
+
 function renderPodium(entries) {
   return entries.map((entry, index) => {
     const item = textElement("li", "weekly-podium-person", "");
@@ -56,7 +70,7 @@ function renderPodium(entries) {
     avatar.setAttribute("aria-hidden", "true");
     item.append(
       avatar,
-      textElement("strong", "weekly-podium-name", entry.username + (entry.is_you ? " (You)" : "")),
+      nameElement("weekly-podium-name", entry),
       textElement("span", "weekly-podium-score", `${entry.points} pts`),
       textElement("span", "weekly-podium-step", `#${entry.rank}`),
     );
@@ -109,7 +123,7 @@ export function mount(_go, period) {
       const nextStart = monthly
         ? Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)
         : start.getTime() + 7 * day;
-      dates.textContent = `${dateFormat.formatRange(start, nextStart - day)} · WIB`;
+      dates.textContent = `${makeDateFormat().formatRange(start, nextStart - day)} · WIB`;
       endTime = nextStart - 7 * hour;
       updateCountdown();
       interval ??= setInterval(updateCountdown, 1000);
@@ -127,7 +141,7 @@ export function mount(_go, period) {
         const row = textElement("li", "weekly-leader", "");
         row.append(
           textElement("span", "", `#${entry.rank}`),
-          textElement("strong", "", entry.username + (entry.is_you ? " (You)" : "")),
+          nameElement("", entry),
           textElement("span", "", `${entry.points} pts`),
         );
         return row;

@@ -1,10 +1,11 @@
 import {app, notify} from "../ui.js";
+import {dateLocale} from "../i18n.js";
 import {header} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
 import {auth, client, session} from "../session.js";
 
 const pageSize = 15;
-const dateFormat = new Intl.DateTimeFormat("en", {dateStyle:"medium", timeZone:"Asia/Jakarta"});
+const makeDateFormat = () => new Intl.DateTimeFormat(dateLocale(), {dateStyle:"medium", timeZone:"Asia/Jakarta"});
 
 export function view(parameter) {
   const users = parameter === "users";
@@ -82,8 +83,8 @@ export function mount(go, parameter) {
       const role = user.role === "admin" ? "Admin" : "User";
       const current = user.id === session.user.id;
       const lastLogin = new Date(user.last_login_at);
-      card.innerHTML = `<h2></h2><p>${role} · ${user.is_active ? "Active" : "Inactive"}${current ? " · Your account" : ""}</p>
-        <p class="dash-small">Last login: ${user.last_login_at && !isNaN(lastLogin) ? dateFormat.format(lastLogin) : "—"}</p>`;
+      card.innerHTML = `<h2 translate="no"></h2><p>${role} · ${user.is_active ? "Active" : "Inactive"}${current ? " · Your account" : ""}</p>
+        <p class="dash-small">Last login: ${user.last_login_at && !isNaN(lastLogin) ? makeDateFormat().format(lastLogin) : "—"}</p>`;
       card.querySelector("h2").textContent = user.username;
       if (!current) {
         const actions = document.createElement("div");

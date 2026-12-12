@@ -170,16 +170,16 @@ def main():
         """<style>
         [data-testid="stHeader"], [data-testid="stToolbar"] {display:none}
         [data-testid="stMainBlockContainer"] {max-width:none;padding:0}
-        iframe[title$="nusaquest_ui"] {display:block;width:100%;border:0}
-        @media (max-width: 649px), (hover: none) and (pointer: coarse) {
-          iframe[title$="nusaquest_ui"] {
-            position: fixed;
-            z-index: 10;
-            top: 0;
-            left: 0;
-            height: 100vh !important;
-            height: 100dvh !important;
-          }
+        iframe[title$="nusaquest_ui"] {
+          display: block;
+          width: 100%;
+          border: 0;
+          position: fixed;
+          z-index: 10;
+          top: 0;
+          left: 0;
+          height: 100vh !important;
+          height: 100dvh !important;
         }
         </style>""",
         unsafe_allow_html=True,

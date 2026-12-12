@@ -3,6 +3,7 @@ import {quizzes} from "../challenge-questions.js";
 import {imageAsset} from "../image-assets.js";
 import {getProgress, saveProgress, score, reward, unlocks, maxPoints, pieceCost} from "../progress.js";
 import {header, pointsLabel} from "../dashboard-ui.js";
+import {questionText} from "../i18n.js";
 
 export const modes = {
   quick:{label:"Quick Quiz", size:5, unit:"Question", description:"Answer questions about Indonesian culture."},
@@ -119,11 +120,12 @@ export function mount(_go, {mode, round}) {
     }
 
     const index = quizzes[mode].indexOf(question);
+    const shown = questionText(mode, {}, question); // wording only; answers stay on the English data
     saveProgress(state => { state.lastChallenge = {mode,index,finished:false}; });
     area.innerHTML = `<section class="dash-card quiz-card"><h2 tabindex="-1">${title}</h2>
       <p class="challenge-reward">${unit} ${current.questions.indexOf(question) + 1}/${size}</p>
       ${question.visual ? `<img class="quiz-image" src="${escapeText(imageAsset(question.visual))}" alt="Culture clue illustration">` : ""}
-      <p class="quiz-prompt">${escapeText(question.prompt)}</p><div class="quiz-options">${question.options.map((option, choice) =>
+      <p class="quiz-prompt">${escapeText(shown.prompt)}</p><div class="quiz-options">${shown.options.map((option, choice) =>
         `<button class="quiz-option" type="button" data-option="${choice}"><span aria-hidden="true">${String.fromCharCode(65 + choice)}.</span> ${escapeText(option)}</button>`,
       ).join("")}</div><p class="quiz-feedback" role="status"></p>
       <button class="dash-button" id="next-question" type="button" hidden>${current.remaining.length === 1 ? "View results for round" : "Next Question"} →</button></section>`;

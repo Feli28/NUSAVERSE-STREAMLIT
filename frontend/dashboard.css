@@ -201,6 +201,9 @@
 .badge-card { background: #f2dfcf; }
 .badge { display: grid; flex-basis: 30%; text-align: center; align-content: center; font-size: .78rem; }
 .dash-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
   display: grid;
   grid-template-columns: repeat(5,minmax(0,1fr));
   gap: 2px;
@@ -706,3 +709,8 @@
   text-decoration: none;
 }
 .leaderboard-periods a[aria-current="page"] { background: #a64737; color: white; }
+
+/* Language button on the profile and its dialog */
+.language-button { margin-bottom: 8px; }
+.language-dialog form button.language-option { display: block; width: 100%; margin: 0 0 8px; }
+.language-dialog form button.language-option[aria-current="true"] { background: #572723; }

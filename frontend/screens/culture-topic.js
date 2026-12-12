@@ -2,6 +2,7 @@ import {app} from "../ui.js";
 import {header} from "../dashboard-ui.js";
 import {exploreContent} from "../explore-content.js";
 import {saveProgress} from "../progress.js";
+import {localizeTopicEntries} from "../i18n.js";
 
 function escapeText(text) {
   const entities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"};
@@ -15,7 +16,7 @@ function formatDescription(text) {
 }
 
 export function view({culture,topic}) {
-  const entries = exploreContent[culture.id][topic.id];
+  const entries = localizeTopicEntries(culture.id, topic.id, exploreContent[culture.id][topic.id]);
   const cultureName = culture.id === "chinese" ? "Chinese Indonesian" : culture.name;
   const title = escapeText(`${topic.label} – ${cultureName}`);
   return `<div class="dashboard topic-page" aria-labelledby="topic-title">

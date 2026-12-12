@@ -1,0 +1,145 @@
+/*
+  Desktop layout (laptop / PC). Everything lives inside one media query, so phones keep the
+  existing mobile frame untouched. Selectors are prefixed with .dashboard-shell so they win over
+  rules that are injected later (detect.css and the origin-map styles load at runtime).
+*/
+@media (min-width: 900px) {
+  /* ---- Frame: wide window that always fits the visible browser height ---- */
+  .phone.dashboard-shell {
+    width: min(1200px, calc(100% - 48px));
+    height: calc(100dvh - 44px);
+    max-height: none;
+    margin: 22px auto;
+    border-radius: 24px;
+  }
+  .dashboard-shell .dashboard { padding: 22px 36px 20px; }
+
+  /* Bottom navigation stays at the bottom and the items stop stretching across the wide frame. */
+  .dashboard-shell .dash-nav {
+    grid-template-columns: repeat(5, minmax(0, 170px));
+    justify-content: center;
+    gap: 14px;
+    padding-top: 6px;
+  }
+  .dashboard-shell .dash-nav a { font-size: .8rem; min-height: 58px; }
+  .dashboard-shell .dash-nav a:hover:not([aria-current]) { background: #e6d1bb; }
+  .dashboard-shell .dash-notices > .notice { margin: 8px 36px; }
+
+  /* ---- Narrow reading pages stay centered; the background still fills the frame ---- */
+  .dashboard-shell .challenge-page,
+  .dashboard-shell .mini-quiz-page,
+  .dashboard-shell .achievements-page,
+  .dashboard-shell .profile-page,
+  .dashboard-shell .badge-page,
+  .dashboard-shell .topic-page {
+    padding-inline: max(36px, calc((100% - 880px) / 2));
+  }
+  .dashboard-shell .admin-page { padding-inline: max(36px, calc((100% - 1040px) / 2)); }
+
+  /* ---- Home: hero on top, three cards in a row, culture shortcuts below ---- */
+  .dashboard-shell .home-page {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+    padding: 0 0 22px;
+  }
+  .dashboard-shell .home-page > * { margin: 0; }
+  .dashboard-shell .home-page > .home-hero {
+    grid-column: 1 / -1;
+    height: clamp(200px, 32vh, 300px);
+    aspect-ratio: auto;
+    margin-inline: 0;
+    border-radius: 18px;
+    padding: 16px 28px;
+  }
+  .dashboard-shell .home-page > .dash-card:last-child { grid-column: 1 / -1; }
+  .dashboard-shell .home-page .home-activity { grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  .dashboard-shell .home-page .home-activity > div + div {
+    border-left: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid #694c45;
+  }
+  .dashboard-shell .home-page .home-activity h2 { min-height: 0; }
+  .dashboard-shell .home-page .shortcuts { overflow: visible; gap: 12px; }
+  .dashboard-shell .home-page .shortcut { flex: 1 1 0; min-width: 0; }
+  .dashboard-shell .home-page .carousel-dots { display: none; }
+
+  /* ---- Explore: culture cards in four columns, no inner scrolling ---- */
+  .dashboard-shell .culture-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    max-height: none;
+    overflow: visible;
+    padding: 2px 0 8px;
+  }
+  .dashboard-shell .culture-list > :last-child:nth-child(odd) {
+    grid-column: auto;
+    width: auto;
+    justify-self: stretch;
+  }
+  .dashboard-shell .culture-card { transition: transform .15s ease, box-shadow .15s ease; }
+  .dashboard-shell .culture-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px #5c342322; }
+  .dashboard-shell .culture-card strong { font-size: .95rem; }
+  .dashboard-shell .badge-collection-link { max-width: 560px; }
+
+  /* ---- Culture page: wide banner, topics in two columns ---- */
+  .dashboard-shell .gallery-page { padding-inline: max(36px, calc((100% - 1040px) / 2)); }
+  .dashboard-shell .gallery-banner { aspect-ratio: 5 / 1; }
+  .dashboard-shell .gallery-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dashboard-shell .gallery-shortcuts { max-width: 560px; }
+  .dashboard-shell .gallery-topic:hover { background: #fff3e9; }
+
+  /* Origin card: text on the left, map on the right */
+  .dashboard-shell .origin-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 24px;
+    padding: 16px 18px;
+  }
+  .dashboard-shell .origin-card > h2 { grid-column: 1 / -1; font-size: 1.1rem; }
+  .dashboard-shell .origin-card > .origin-facts { grid-column: 1; grid-row: 2; align-self: start; }
+  .dashboard-shell .origin-card > .origin-note { grid-column: 1; grid-row: 3; align-self: start; }
+  .dashboard-shell .origin-card > .origin-map { grid-column: 2; grid-row: 2 / span 2; }
+  .dashboard-shell .origin-card > .origin-toolbar { grid-column: 2; grid-row: 4; }
+  .dashboard-shell .origin-card > .origin-hint { grid-column: 2; grid-row: 5; }
+
+  /* ---- Topic page ---- */
+  .dashboard-shell .topic-hero { aspect-ratio: 3.4; max-height: 320px; }
+  .dashboard-shell .topic-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .dashboard-shell .topic-illustration img { max-height: 300px; }
+
+  /* ---- Fun facts book ---- */
+  .dashboard-shell .fact-book { width: min(760px, calc(100% - 48px)); }
+  .dashboard-shell .fact-sheet { padding: 18px; gap: 18px; }
+  .dashboard-shell .fact-sheet p { font-size: 1rem; }
+
+  /* ---- Challenge, quizzes, leaderboard ---- */
+  .dashboard-shell .round-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dashboard-shell .round-list > .dash-card { margin: 0; }
+  .dashboard-shell .quiz-card .quiz-image { width: min(100%, 380px); }
+  .dashboard-shell .quiz-card .quiz-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-shell .quiz-card .quiz-prompt { max-width: 50ch; }
+  .dashboard-shell .leaderboard-periods { max-width: 420px; margin-inline: auto; margin-bottom: 14px; }
+
+  /* ---- Badges, puzzle, profile, admin ---- */
+  .dashboard-shell .badge-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .dashboard-shell .badge-filters { max-width: 480px; }
+  .dashboard-shell .dashboard > .large-puzzle { max-width: 540px; margin-inline: auto; }
+  .dashboard-shell .admin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dashboard-shell .achievement-links { max-width: 560px; }
+
+  /* ---- Detect: centered column with larger preview and result ---- */
+  .dashboard-shell .dash-content > .detect-flow { max-width: 760px; margin-inline: auto; padding-inline: 28px; }
+  .dashboard-shell .detect-flow .detect-art { width: min(60%, 300px); }
+  .dashboard-shell .detect-flow .detect-choices { max-width: 520px; gap: 12px; }
+  .dashboard-shell .detect-flow .detect-choices button { min-height: 78px; font-size: .86rem; }
+  .dashboard-shell .detect-flow .detect-drop,
+  .dashboard-shell .detect-flow .detect-media,
+  .dashboard-shell .detect-flow .detect-hold { width: min(100%, 420px); max-width: 420px; }
+  .dashboard-shell .detect-flow .detect-result,
+  .dashboard-shell .detect-flow .result-detail { max-width: 560px; }
+  .dashboard-shell .detect-flow .detect-manual { max-width: 560px; }
+  .dashboard-shell .detect-flow .detect-button { max-width: 320px; font-size: .95rem; }
+}
