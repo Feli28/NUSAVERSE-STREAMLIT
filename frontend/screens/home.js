@@ -9,6 +9,16 @@ import {galleryTopics} from "../explore-content.js";
 import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {cultureLink, header, puzzleGrid, target} from "../dashboard-ui.js";
 
+// A round is complete when all of its questions have been answered correctly (8 rounds per game).
+function completedRounds(id, progress) {
+  const {size} = modes[id];
+  const answered = new Set(progress.answered[id]);
+  return Array.from({length: 8}, (_, round) => quizzes[id].slice(round * size, (round + 1) * size))
+    .filter(questions => questions.every(question => answered.has(question.id))).length;
+}
+
+const rewards = {quick: 10, picture: 25};
+
 const culturesPerSlide = 3;
 
 export function view() {
@@ -41,6 +51,16 @@ export function view() {
         <div><strong>${unlocks(points)} / 16</strong><div>Puzzle Pieces</div>
           <p class="target">${target(points)}</p><a class="dash-button" href="#puzzle">View Puzzle →</a></div>
       </div>
+    </section>
+    <section class="dash-card home-challenge">
+      <h2><a class="home-chevron-link" href="#challenge">🎮 Challenge <span class="home-chevron" aria-hidden="true"></span></a></h2>
+      <p class="home-challenge-intro">Answer quizzes to earn points. Every 50 points unlocks a puzzle piece.</p>
+      ${Object.entries(modes).map(([id, config]) => `<a class="home-challenge-row" href="#challenge/${id}">
+        ${id === "picture" ? `<img src="${imageAsset(quizzes.picture[0].visual)}" alt="">` : '<span class="home-activity-icon" aria-hidden="true">📋</span>'}
+        <span><strong>${config.label}</strong><small>${completedRounds(id, progress)} of 8 rounds completed</small>
+          <small class="home-challenge-reward">+${rewards[id]} points per correct answer</small></span>
+        <span class="challenge-play">Play →</span>
+      </a>`).join("")}
     </section>
     <section class="dash-card">
       <h2>🏆 Your Progress</h2>

@@ -3,6 +3,7 @@ import {app, notify} from "./ui.js";
 import {accountLanding, checkingAuth, configError, getProfile, hasActiveProfile, initializeSession, recovery, takeAuthMessage, takeCallbackError} from "./session.js";
 import {cultures} from "./cultures.js";
 import {startTranslation} from "./i18n.js";
+import {maybeStartGuide} from "./guide.js";
 import {nav} from "./dashboard-ui.js";
 import * as welcome from "./screens/welcome.js";
 import * as signin from "./screens/signin.js";
@@ -117,6 +118,7 @@ function render() {
   const callbackError = takeCallbackError();
   if (callbackError) notify(callbackError,true);
   cleanup = screen.mount?.(go,argument) || cleanup;
+  if (route === "home") maybeStartGuide(); // opens once per account
 }
 
 function showProgressStatus() {

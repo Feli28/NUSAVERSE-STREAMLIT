@@ -714,3 +714,13 @@
 .language-button { margin-bottom: 8px; }
 .language-dialog form button.language-option { display: block; width: 100%; margin: 0 0 8px; }
 .language-dialog form button.language-option[aria-current="true"] { background: #572723; }
+
+/* Challenge card on Home */
+.home-challenge h2 { margin-bottom: 4px; }
+.home-challenge-intro { margin: 0 0 8px; font-size: .8rem; color: #67453e; }
+.home-challenge-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; margin-top: 6px; border-radius: 12px; background: #fff4e8; text-decoration: none; color: inherit; }
+.home-challenge-row img, .home-challenge-row .home-activity-icon { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; }
+.home-challenge-row strong { display: block; font-size: .92rem; }
+.home-challenge-row small { display: block; margin-top: 1px; font-size: .74rem; color: #67453e; }
+.home-challenge-row .home-challenge-reward { color: #274d60; font-weight: 600; }
+.guide-button { margin-bottom: 8px; }

@@ -4,6 +4,7 @@ import {getProgress, maxPoints, score, unlocks} from "../progress.js";
 import {header, badgeCollection, puzzleGrid, target} from "../dashboard-ui.js";
 import {imageAsset} from "../image-assets.js";
 import {getLanguage, languages, setLanguage} from "../i18n.js";
+import {startGuide} from "../guide.js";
 
 export function view() {
   const progress = getProgress();
@@ -30,6 +31,7 @@ export function view() {
       </section>
       ${getProfile()?.role === "admin" ? '<a class="dash-button admin-profile-link" href="#admin">Admin Dashboard →</a>' : ""}
       <button class="dash-button language-button" id="language-button" type="button" aria-haspopup="dialog">🌐 Language · ${languages.find(([code]) => code === getLanguage())[1]}</button>
+      <button class="dash-button guide-button" id="guide-button" type="button">❓ App Guide</button>
     </div>
     <section class="dash-card"><h2>Badge Collection</h2>${badgeCollection(progress.badges)}</section>
     <section class="dash-card"><h2>Culture Puzzle</h2>${puzzleGrid(points)}
@@ -119,6 +121,7 @@ export function mount(go) {
     }
   };
 
+  app.querySelector("#guide-button").onclick = startGuide;
   const languageDialog = app.querySelector(".language-dialog");
   app.querySelector("#language-button").onclick = () => {
     languageDialog.returnValue = "";
